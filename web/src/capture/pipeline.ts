@@ -35,7 +35,7 @@ export const MIN_ROUGH_SCORE = 0.3;
 export const MIN_SHARPNESS = 0.012;
 
 /** The paper's outline in the photo, in photo pixels. */
-function findPaper(white: Gray): Quad | null {
+export function findPaper(white: Gray): Quad | null {
   // A second, smaller size helps when fine detail in the background gets in the way.
   for (const side of [640, 320]) {
     const { image, scale } = shrink(white, side);

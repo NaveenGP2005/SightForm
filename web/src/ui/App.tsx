@@ -22,6 +22,8 @@ import { Vault } from '../vault/vault';
 import { cacheForOffline } from './setup';
 import { DEFAULT_MODEL, MAX_SPELL_MS, PAUSE_MS } from './config';
 import { Scan } from './Scan';
+import { Sign } from './Sign';
+import { startSigner, type SignForm, type Signer } from '../signing/client';
 
 const guard = createGuard(window);
 /** `?typed` answers a scanned form by keyboard, without loading speech recognition. */
@@ -30,6 +32,14 @@ const typedOnly = new URLSearchParams(location.search).has('typed');
 type Phase = 'start' | 'preparing' | 'scan' | 'asking' | 'rescan' | 'interview' | 'done';
 type Waiting = { expect: Expect; answer(text: string): void; typing(): void; listenAgain(): void };
 type Session = { vault: Vault; speaker: Speaker; mic?: Mic; stt?: Transcriber; blueprint: Blueprint; image: Blob; forms: KnownForm[]; saved: StoredForm[]; recordings?: Recordings };
+
+const asPng = (canvas: HTMLCanvasElement) =>
+  new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No page image'))), 'image/png'));
+
+async function deviceSpeaker() {
+  const voice = pickVoice(await loadVoices(), 'en-IN');
+  return { voice, speaker: createSpeaker(voice) };
+}
 
 const REASON: Record<string, string> = {
   deny_low_confidence: 'the print is too unclear',
@@ -54,6 +64,9 @@ export function App() {
   const [sealed, setSealed] = useState(false);
   const [attempts, setAttempts] = useState(0);
   const [scans, setScans] = useState(0); // counts scans; each gets a fresh camera screen
+  const [signing, setSigning] = useState<{ forms: SignForm[]; speaker: Speaker; signer: Signer }>();
+  const [shareFile, setShareFile] = useState<File>();
+  const [erased, setErased] = useState(0);
   const scanned = useRef<{ resolve(r: { outcome: ScanOutcome; scanner: Scanner }): void; reject(e: Error): void }>(undefined);
   const again = useRef<() => void>(undefined);
   const session = useRef<Session>(undefined);
@@ -264,6 +277,40 @@ export function App() {
     }
   }, [confirmSend]);
 
+  // The file is made ahead of time: sharing must follow the tap at once.
+  useEffect(() => {
+    setShareFile(undefined);
+    if (phase !== 'done' || !page.current) return;
+    let current = true;
+    void toPdf(page.current).then((pdf) => {
+      const file = new File([pdf], 'filled-form.pdf', { type: 'application/pdf' });
+      if (current && navigator.canShare?.({ files: [file] })) setShareFile(file);
+    });
+    return () => { current = false; };
+  }, [phase, erased]);
+
+  /** For the form just filled, or for one printed earlier. */
+  const helpSign = async () => {
+    audioContext();
+    setError('');
+    try {
+      const s = session.current;
+      if (phase === 'done' && s && page.current) {
+        const box = s.blueprint.signatureBoxes[0]!;
+        setSigning({ speaker: s.speaker, forms: [{ page: await asPng(page.current), box }], signer: await startSigner() });
+        return;
+      }
+      const { speaker } = await deviceSpeaker();
+      const cached = await savedForms().catch(() => []);
+      const forms = [...cached, await loadSampleForm()].flatMap(({ blueprint, image }) =>
+        blueprint.signatureBoxes[0] ? [{ page: image, box: blueprint.signatureBoxes[0] }] : [],
+      );
+      setSigning({ speaker, forms, signer: await startSigner() });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
   const start = useCallback(async (withVoice: boolean, scan = false) => {
     audioContext(); // must be unlocked inside the tap
     setError('');
@@ -315,13 +362,25 @@ export function App() {
     const link = Object.assign(document.createElement('a'), { href: url, download: 'filled-form.pdf' });
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
-    void session.current?.speaker.speak('Saved. Print it and sign in the signature box.');
+    void session.current?.speaker.speak(S.pdfSaved);
+  };
+
+  /** Only when the person asks: it hands their filled form to another app. */
+  const share = () => {
+    void session.current?.speaker.speak(S.share.warning);
+    navigator.share({ files: [shareFile!] }).catch(() => {}); // closing the share sheet is fine
   };
 
   const erase = async () => {
     await session.current?.vault.clear();
     await redraw();
+    setErased((n) => n + 1);
     void session.current?.speaker.speak('Your answers are erased.');
+  };
+
+  const stopSigning = () => {
+    signing?.signer.close();
+    setSigning(undefined);
   };
 
   const startAgain = async () => {
@@ -350,12 +409,23 @@ export function App() {
       )}
       {error && <div className="error" role="alert">{error}</div>}
 
-      {phase === 'start' && (
+      {signing && (
+        <Sign
+          forms={signing.forms}
+          signer={signing.signer}
+          speaker={signing.speaker}
+          onClose={stopSigning}
+          onError={(message) => { stopSigning(); setError(message); }}
+        />
+      )}
+
+      {phase === 'start' && !signing && (
         <section className="start">
           <p>Fill a paper form by voice. Your answers stay on this device.</p>
           <button className="primary big" onClick={() => void start(!typedOnly, true)}>Scan my paper form</button>
           <button className="big" onClick={() => void start(true)}>Try the sample form with voice</button>
           <button className="big" onClick={() => void start(false)}>Try it by typing</button>
+          <button className="big" onClick={() => void helpSign()}>Help me sign a printed form</button>
           <p className="hint">The first start downloads the speech model to this device (about 100 MB).</p>
           <a href="?speechtest">Speech test</a>
           <a href="?capturetest">Capture test</a>
@@ -442,9 +512,13 @@ export function App() {
             </section>
           )}
 
-          {phase === 'done' && (
+          {phase === 'done' && !signing && (
             <section className="answer">
               <button className="primary big" onClick={() => void savePdf()}>Save filled PDF</button>
+              {shareFile && <button className="big" onClick={share}>Share it</button>}
+              {session.current?.blueprint.signatureBoxes[0] && (
+                <button className="big" onClick={() => void helpSign()}>Help me sign</button>
+              )}
               <div className="row">
                 <button onClick={() => void erase()}>Erase my answers</button>
                 <button onClick={() => void startAgain()}>Start again</button>

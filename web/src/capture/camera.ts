@@ -8,7 +8,8 @@ type PhotoTaker = { takePhoto(settings?: { fillLightMode: 'off' }): Promise<Blob
 type PhotoTakerClass = new (track: MediaStreamTrack) => PhotoTaker;
 
 export type Camera = {
-  frame(): Frame | null;
+  /** The video picture, shrunk so its longer side is at most `side`. */
+  frame(side?: number): Frame | null;
   /** `usePhoto` asks the camera for a full photo; otherwise the video picture is used. */
   still(usePhoto: boolean): Promise<ImageBitmap>;
   close(): void;
@@ -53,10 +54,10 @@ export async function openCamera(video: HTMLVideoElement): Promise<Camera> {
   };
 
   return {
-    frame: () => {
+    frame: (side = GUIDE_SIDE) => {
       const { videoWidth, videoHeight } = video;
       if (!videoWidth) return null;
-      const scale = Math.min(1, GUIDE_SIDE / Math.max(videoWidth, videoHeight));
+      const scale = Math.min(1, side / Math.max(videoWidth, videoHeight));
       canvas.width = Math.round(videoWidth * scale);
       canvas.height = Math.round(videoHeight * scale);
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);

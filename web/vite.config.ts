@@ -41,5 +41,6 @@ export default defineConfig({
     proxy: { '/api': { target: 'http://127.0.0.1:8787', rewrite: (path) => path.slice('/api'.length) } },
     headers: { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' },
   },
-  test: { include: ['tests/**/*.test.ts'] },
+  // The image tests work on full-size pages and take seconds each when run side by side.
+  test: { include: ['tests/**/*.test.ts'], testTimeout: 30_000 },
 });

@@ -45,8 +45,30 @@ export const S = {
   signature: 'After printing, sign in the signature box yourself. I never write there.',
   done: (filled: number, ticked: number, left: number) =>
     `Finished. I filled ${filled} answers, ticked ${ticked} boxes, and left ${left} empty. ` +
-    'Save the P D F, then sign it.',
+    'Print the P D F. Then press Help me sign, and I will guide you to the signature box.',
   stopped: 'Stopped. Nothing more will be filled.',
+  pdfSaved: 'Saved. Print it, then press Help me sign, and I will guide you to the signature box.',
+  share: {
+    warning: 'This file has your private details. Send it only to someone you trust.',
+  },
+  sign: {
+    intro: 'Put your printed form on a dark cloth. Hold the phone above it, and keep your other hand away until I find the page.',
+    found: 'I can see the page. Now reach in from below, and touch the paper with one finger, or with the tip of your pen.',
+    lost: 'I lost the page. Move your hand away, and show me the whole page again.',
+    hold: 'Almost there. Hold still.',
+    arrived: 'This is where your signature starts. Sign from here towards the right. If you are using a finger, keep it there and put your pen beside it.',
+    /** Centimetres to move, `right` and `down` the page. */
+    move: (right: number, down: number) => {
+      const part = (cm: number, plus: string, minus: string) => {
+        if (Math.abs(cm) < 0.5) return '';
+        const n = Math.round(Math.abs(cm));
+        return `${n < 1 ? 'a little' : `${n} centimetre${n === 1 ? '' : 's'}`} ${cm > 0 ? plus : minus}`;
+      };
+      const across = part(right, 'right', 'left');
+      const along = part(down, 'towards you', 'away from you');
+      return [across, along].filter(Boolean).join(', and ') || 'Hold still.';
+    },
+  },
   scan: {
     intro:
       'Put the form on a dark cloth. Hold the phone flat above it, with the top of the phone pointing away from you. ' +

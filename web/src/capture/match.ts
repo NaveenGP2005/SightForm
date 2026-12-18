@@ -202,7 +202,7 @@ export function findOrientation(photo: Gray, paper: Quad, template: Template): {
 }
 
 /** Where one anchor's content sits in the roughly straightened page. */
-function locate(page: Gray, anchor: Anchor): Pt | null {
+function locate(page: Gray, anchor: Anchor, { search, fine }: Reach): Pt | null {
   // Search coarsely on every second pixel first, then finely around the best spot.
   const n = PATCH / 2;
   const small = new Float32Array(n * n);
@@ -217,10 +217,10 @@ function locate(page: Gray, anchor: Anchor): Pt | null {
     const score = dot(normalise(cut(page, x, y, PATCH, step)), patch);
     if (score > best.score) best = { x: dx, y: dy, score };
   };
-  for (let dy = -SEARCH; dy <= SEARCH; dy += 3) for (let dx = -SEARCH; dx <= SEARCH; dx += 3) tryAt(dx, dy, small, 2);
+  for (let dy = -search; dy <= search; dy += 3) for (let dx = -search; dx <= search; dx += 3) tryAt(dx, dy, small, 2);
   const rough = best;
   best = { x: rough.x, y: rough.y, score: -1 };
-  for (let dy = rough.y - 3; dy <= rough.y + 3; dy++) for (let dx = rough.x - 3; dx <= rough.x + 3; dx++) tryAt(dx, dy, anchor.patch, 1);
+  for (let dy = rough.y - fine; dy <= rough.y + fine; dy++) for (let dx = rough.x - fine; dx <= rough.x + fine; dx++) tryAt(dx, dy, anchor.patch, 1);
 
   return best.score > 0.55 ? { x: anchor.x + best.x, y: anchor.y + best.y } : null;
 }
@@ -237,10 +237,13 @@ export type Alignment = {
   found: number;
 };
 
+/** How far from where it should be an anchor is looked for. */
+export type Reach = { search: number; fine: number };
+
 /** Fits one transform to the anchors, ignoring the ones that landed wrongly. */
-export function align(page: Gray, template: Template): Alignment | null {
+export function align(page: Gray, template: Template, reach: Reach = { search: SEARCH, fine: 3 }): Alignment | null {
   const matches = template.anchors.flatMap((anchor) => {
-    const at = locate(page, anchor);
+    const at = locate(page, anchor, reach);
     return at ? [{ anchor, at }] : [];
   });
   if (matches.length < 8) return null;
