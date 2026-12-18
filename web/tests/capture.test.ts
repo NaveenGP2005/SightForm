@@ -72,6 +72,48 @@ describe('finding the page', () => {
   });
 });
 
+describe('the kept image', () => {
+  it('keeps everything the form prints, right to the bottom line', () => {
+    const page = run(form).page!;
+    const dark = (image: Gray, fromRow: number) =>
+      image.data.subarray(fromRow * image.width).reduce((n, v) => n + (v < 180 ? 1 : 0), 0);
+    const footer = Math.round(form.height * 0.96);
+    expect(dark(page, footer)).toBeGreaterThan(dark(form, footer) * 0.6);
+    // Nothing else survives in the unchecked strip.
+    const noted = run(write(form, handwriting(30, 20, 1, 3))).page!;
+    expect(noted.data.subarray(0, noted.width * 40).every((v) => v === 255)).toBe(true);
+  }, 60_000);
+});
+
+describe('on a patterned bedsheet', () => {
+  const bed: SceneOptions = { patterned: true, shade: 0.35, seed: 41 };
+
+  it('finds the whole page, not the stripes around it', () => {
+    for (const quad of [STRAIGHT, SCENES[1]![1].quad!]) {
+      const { image, scale } = shrink(photograph(form, { ...bed, quad }), 320);
+      const found = detectPage(image).page?.quad;
+      expect(found).toBeTruthy();
+      quad.forEach(([x, y], i) => {
+        expect(Math.hypot(found![i]!.x * scale - x * 1500, found![i]!.y * scale - y * 2000), `corner ${i}`).toBeLessThan(16);
+      });
+    }
+  }, 30_000);
+
+  it('accepts a blank copy and refuses a written one', () => {
+    expect(run(form, bed).status).toBe('blank');
+    const box = boxOf(blueprint, 'name');
+    expect(run(write(form, handwriting(box.x + 40, box.y + box.h / 2, 6, 5)), bed).status).toBe('written');
+  }, 60_000);
+
+  it('still says which way to move when part of the page is out of view', () => {
+    const quad = STRAIGHT.map(([x, y]) => [x - 0.3, y] as [number, number]);
+    const page = detectPage(shrink(photograph(form, { ...bed, quad }), 320).image).page!;
+    expect(page.quad).toBeNull();
+    expect(page.touches.left).toBe(true);
+    expect(page.touches.right).toBe(false);
+  }, 30_000);
+});
+
 describe('a blank copy is accepted', () => {
   it.each(SCENES)('%s', (_name, options) => {
     const result = run(form, options);

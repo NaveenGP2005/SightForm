@@ -13,6 +13,13 @@ export function fromRgba(rgba: ArrayLike<number>, width: number, height: number)
   return out;
 }
 
+/** The weakest of red, green and blue: high for white paper, lower for tinted surfaces. */
+export function whiteness(rgba: ArrayLike<number>, width: number, height: number): Gray {
+  const out = createGray(width, height);
+  for (let i = 0, j = 0; i < out.data.length; i++, j += 4) out.data[i] = Math.min(rgba[j]!, rgba[j + 1]!, rgba[j + 2]!);
+  return out;
+}
+
 export function toRgba(gray: Gray): Uint8ClampedArray<ArrayBuffer> {
   const out = new Uint8ClampedArray(gray.data.length * 4);
   for (let i = 0, j = 0; i < gray.data.length; i++, j += 4) {

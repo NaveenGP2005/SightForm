@@ -33,16 +33,26 @@ export const MIN_ROUGH_SCORE = 0.3;
  */
 export const MIN_SHARPNESS = 0.012;
 
-export function processPhoto(photo: Gray, template: Template, blueprint: Blueprint): CaptureResult {
+/** The paper's outline in the photo, in photo pixels. */
+function findPaper(white: Gray): Quad | null {
+  // A second, smaller size helps when fine detail in the background gets in the way.
+  for (const side of [640, 320]) {
+    const { image, scale } = shrink(white, side);
+    const quad = detectPage(image).page?.quad;
+    if (quad) return quad.map((p) => ({ x: p.x * scale, y: p.y * scale })) as Quad;
+  }
+  return null;
+}
+
+/** `white` shows how white each pixel of the photo is; a grey photo serves as its own. */
+export function processPhoto(photo: Gray, template: Template, blueprint: Blueprint, white: Gray = photo): CaptureResult {
   const start = performance.now();
   const result = (status: CaptureStatus, extra: Partial<CaptureResult> = {}): CaptureResult => ({
     status, score: 0, anchors: 0, sharp: 0, ms: Math.round(performance.now() - start), ...extra,
   });
 
-  const { image: small, scale } = shrink(photo, 640);
-  const found = detectPage(small).page;
-  if (!found?.quad) return result('no_page');
-  const outline = found.quad.map((p) => ({ x: p.x * scale, y: p.y * scale })) as Quad;
+  const outline = findPaper(white);
+  if (!outline) return result('no_page');
 
   const { quad, score } = findOrientation(photo, outline, template);
   if (score < MIN_ROUGH_SCORE) return result('unknown_form', { score });
@@ -66,5 +76,5 @@ export function processPhoto(photo: Gray, template: Template, blueprint: Bluepri
   if (sharp < MIN_SHARPNESS) return result('blurry', { score, anchors: inliers, sharp });
 
   const report = checkBlank(page, template.page, blueprint);
-  return result(report.blank ? 'blank' : 'written', { page: clearEdges(page), report, score, anchors: inliers, sharp });
+  return result(report.blank ? 'blank' : 'written', { page: clearEdges(page, template.page), report, score, anchors: inliers, sharp });
 }

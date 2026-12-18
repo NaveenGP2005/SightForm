@@ -136,13 +136,15 @@ function driftAlong(page: Gray, template: Gray, area: Area, dx: number): (x: num
 /** The outer strip that is not checked for writing. */
 const edge = (width: number, height: number) => ({ x: Math.round(width * 0.03), y: Math.round(height * 0.025) });
 
-/** Whitens the unchecked strip, so a kept image holds only what was checked. */
-export function clearEdges(page: Gray): Gray {
+/** Whitens the unchecked strip, except where the form prints, so a kept image holds only what was checked. */
+export function clearEdges(page: Gray, template: Gray): Gray {
   const { width, height } = page;
   const { x: mx, y: my } = edge(width, height);
+  const printed = printedMask(template, 4);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      if (x < mx || y < my || x >= width - mx || y >= height - my) page.data[y * width + x] = 255;
+      const i = y * width + x;
+      if ((x < mx || y < my || x >= width - mx || y >= height - my) && !printed[i]) page.data[i] = 255;
     }
   }
   return page;

@@ -33,6 +33,7 @@ export function CaptureTest() {
       <header>
         <h1>Capture test</h1>
         <p>Nothing leaves this device. <a href="./">Back to the app</a></p>
+        <p>So far only the printed sample form is recognised (samples/life-certificate.pdf).</p>
       </header>
       {error && <div className="error" role="alert">{error}</div>}
 

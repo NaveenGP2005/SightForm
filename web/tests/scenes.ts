@@ -66,6 +66,8 @@ export type SceneOptions = {
   /** Paper corners as fractions of the photo: top-left of the PAGE first. */
   quad?: [number, number][];
   cloth?: number;
+  /** A striped, flowered bedsheet instead of a plain cloth. */
+  patterned?: boolean;
   /** Brightness of white paper. */
   paper?: number;
   /** 0 = even light; 0.4 = strong shadow across the page. */
@@ -77,12 +79,20 @@ export type SceneOptions = {
   seed?: number;
 };
 
+/** Cream and black stripes with a fine weave: some stripes as bright as shaded paper. */
+function bedsheet(x: number, y: number): number {
+  const along = x + y * 0.6;
+  const band = ((along % 150) + 150) % 150;
+  if (band < 55) return 38;
+  return Math.floor((x - y) / 7) % 3 === 0 ? 105 : 165;
+}
+
 export const STRAIGHT: [number, number][] = [[0.11, 0.09], [0.89, 0.09], [0.89, 0.91], [0.11, 0.91]];
 
 export function photograph(page: Gray, options: SceneOptions = {}): Gray {
   const {
     width = 1500, height = 2000, quad = STRAIGHT, cloth = 40, paper = 220,
-    shade = 0.15, noise = 6, blur = 1, curl = 0, seed = 7,
+    shade = 0.15, noise = 6, blur = 1, curl = 0, seed = 7, patterned = false,
   } = options;
   const next = random(seed);
   const target = quad.map(([x, y]) => ({ x: x * width, y: y * height })) as Quad;
@@ -92,7 +102,7 @@ export function photograph(page: Gray, options: SceneOptions = {}): Gray {
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const p = apply(toPage, x + 0.5, y + 0.5);
-      let v = cloth;
+      let v = patterned ? bedsheet(x, y) : cloth;
       if (p.x >= 0 && p.y >= 0 && p.x < page.width && p.y < page.height) {
         const u = Math.min(page.width - 1, Math.max(0, Math.round(p.x + curl * Math.sin((p.y / page.height) * Math.PI * 2) - 0.5)));
         const w = Math.min(page.height - 1, Math.max(0, Math.round(p.y + curl * Math.sin((p.x / page.width) * Math.PI) - 0.5)));
