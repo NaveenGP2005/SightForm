@@ -9,6 +9,9 @@ import { flatten, shrink, warp, whitenOffPaper, type Gray } from './image';
 const THUMB = { width: 207, height: 292 };
 const PATCH = 48;
 const SEARCH = 30;
+const CRISP_CORNER = 2e6;
+const SOFT_CORNER = 2e5;
+const ENOUGH_ANCHORS = 24;
 
 export type Anchor = { x: number; y: number; patch: Float32Array; detail: number };
 /** How much ink each row and each column holds. */
@@ -146,10 +149,13 @@ export function findAnchors(page: Gray): Anchor[] {
       // Smaller eigenvalue: large only when there are edges in more than one direction.
       const score = (xx + yy - Math.hypot(xx - yy, 2 * xy)) / 2;
       const cell = Math.floor((y / height) * rows) * cols + Math.floor((x / width) * cols);
-      if (score > 2e6 && score > (best.get(cell)?.score ?? 0)) best.set(cell, { x, y, score });
+      if (score > SOFT_CORNER && score > (best.get(cell)?.score ?? 0)) best.set(cell, { x, y, score });
     }
   }
-  return [...best.values()].map(({ x, y }) => ({
+  // A rendered page has crisp corners. A template that is itself a photo (a form
+  // read on someone's phone) is softer, and needs the lower bar.
+  const crisp = [...best.values()].filter((c) => c.score > CRISP_CORNER);
+  return (crisp.length >= ENOUGH_ANCHORS ? crisp : [...best.values()]).map(({ x, y }) => ({
     x, y, patch: normalise(cut(page, x, y)), detail: sharpness(page, x, y),
   }));
 }

@@ -1,17 +1,37 @@
 import type { Blueprint } from '../types';
 import type { Assessment } from './framing';
-import type { CaptureResult } from './pipeline';
+import type { BlankReport } from './blank';
+import type { CaptureStatus } from './pipeline';
 
 /** A small camera frame, used only for guidance. */
 export type Frame = { width: number; height: number; data: ArrayBuffer };
 
-/** The verdict on a photo. `image` is the straightened page, sent only when it is blank. */
-export type ScanOutcome = Omit<CaptureResult, 'page'> & { image?: Blob };
+/** A blank form the phone can compare a photo with. */
+export type KnownForm = { blueprint: Blueprint; image: Blob; source: 'cache' | 'builtin' };
+
+/** The verdict on a photo. */
+export type ScanOutcome = {
+  /** `new_form`: a good picture of a page none of the known forms explains. */
+  status: CaptureStatus | 'new_form';
+  score: number;
+  anchors: number;
+  sharp: number;
+  ms: number;
+  report?: BlankReport;
+  /** The straightened page, only when it is blank. */
+  image?: Blob;
+  /** Which known form it is. */
+  form?: { layoutId: string; source: KnownForm['source'] };
+  /** The page seen as if it were new, for asking the backend about it. */
+  fresh?: { signature: string; blank: boolean; image?: Blob };
+};
 
 export type ToCapture =
-  | { type: 'load'; id: number; form: Blob; blueprint: Blueprint }
+  | { type: 'load'; id: number; forms: KnownForm[] }
   | { type: 'frame'; id: number; frame: Frame }
-  | { type: 'photo'; id: number; photo: ImageBitmap };
+  | { type: 'photo'; id: number; photo: ImageBitmap }
+  /** Compare the last photo with one more form. */
+  | { type: 'adopt'; id: number; form: KnownForm };
 
 export type FromCapture =
   | { type: 'ready'; id: number }

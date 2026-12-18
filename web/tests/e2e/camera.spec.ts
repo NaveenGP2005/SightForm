@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { startServer } from '../../scripts/serve';
 import { HAPPY_ANSWERS, sample } from '../helpers';
 import { boxOf, handwriting, loadForm, photograph, toPng, write, type SceneOptions } from '../scenes';
-import { inkPerField, recordSpeech } from './support';
+import { fakeCamera, inkPerField, recordSpeech, showPicture as show } from './support';
 
 let server: Awaited<ReturnType<typeof startServer>>;
 test.beforeAll(async () => { server = await startServer('dist', 4303); });
@@ -17,36 +17,6 @@ const scene = (page = form, options: SceneOptions = {}) =>
 const nameBox = boxOf(sample(), 'name');
 const filledIn = write(form, handwriting(nameBox.x + 40, nameBox.y + nameBox.h / 2, 8, 3));
 
-/** A camera that shows whatever picture the test puts in front of it. */
-async function fakeCamera(page: Page) {
-  await page.addInitScript(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1080;
-    canvas.height = 1920;
-    const ctx = canvas.getContext('2d')!;
-    let picture: ImageBitmap | undefined;
-    const paint = () => {
-      ctx.fillStyle = '#282828';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      if (picture) ctx.drawImage(picture, 0, 0);
-    };
-    setInterval(paint, 50); // a canvas stream only sends frames when repainted
-    Object.assign(window, {
-      __show: async (png: string) => {
-        const bytes = Uint8Array.from(atob(png), (c) => c.charCodeAt(0));
-        picture = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
-        paint();
-      },
-    });
-    navigator.mediaDevices.getUserMedia = async () => {
-      paint();
-      return canvas.captureStream(20);
-    };
-  });
-}
-
-const show = (page: Page, png: string) =>
-  page.evaluate((data) => (window as unknown as { __show(p: string): Promise<void> }).__show(data), png);
 const said = (page: Page) => page.evaluate(() => (window as unknown as { __said: string[] }).__said.join(' | '));
 
 test('guides the phone over the page, then accepts a blank copy and refuses a written one', async ({ page }) => {

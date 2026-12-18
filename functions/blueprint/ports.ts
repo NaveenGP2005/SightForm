@@ -19,7 +19,7 @@ export interface Store {
 export type Deps = {
   store: Store;
   /** Amazon Textract. */
-  analyze(image: Uint8Array): Promise<Block[]>;
+  analyze(image: Uint8Array, templateSignature: string): Promise<Block[]>;
   /** Writes the spoken questions (Nova). */
   writer: Model;
   /** Audits the tick boxes (Ergo). */

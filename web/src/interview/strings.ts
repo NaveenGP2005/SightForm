@@ -74,6 +74,17 @@ export const S = {
     noPage: 'I could not see the whole page. Let us try again.',
     blurry: 'The picture was blurry. Let us try again. Hold still.',
     unknown: 'I do not recognise this form yet.',
+    consent:
+      'This form is new to me. To read it, I will send a picture of the empty page to Amazon. ' +
+      'If anyone has written on it, say no. Shall I send it?',
+    sending: 'Sending the empty page. Reading it can take a minute.',
+    notSent: 'Nothing was sent.',
+    marks: 'I see marks in a box or on a line, so this copy may have writing on it. I will not upload it.',
+    cannotRead: 'I cannot reach the service that reads new forms.',
+    usingKnown: 'I will use the copy of this form that I already have.',
+    serverWritten: 'Handwriting was found on the page, so the picture was deleted. Please use a blank copy.',
+    noFields: 'I could not find anything to fill in on this page.',
+    compileFailed: 'Reading the form did not work. Please try again.',
     rescan: 'Put a blank copy down, then tap the middle of the screen to scan again.',
     noCamera: 'I cannot use the camera. Allow camera access, then tap the middle of the screen.',
   },

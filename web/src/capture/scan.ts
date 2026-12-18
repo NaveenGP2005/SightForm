@@ -75,7 +75,10 @@ export async function runScan(io: ScanIO, signal: AbortSignal, intro: string): P
     if (outcome.status === 'no_page') await tell(S.scan.noPage);
     else if (outcome.status === 'blurry') await tell(S.scan.blurry);
     else {
-      await tell({ blank: S.scan.blank, written: S.scan.written, unknown_form: S.scan.unknown }[outcome.status]);
+      // A new form is talked about by whoever handles it next.
+      if (outcome.status !== 'new_form') {
+        await tell({ blank: S.scan.blank, written: S.scan.written, unknown_form: S.scan.unknown }[outcome.status]);
+      }
       return outcome;
     }
   }

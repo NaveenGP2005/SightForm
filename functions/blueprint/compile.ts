@@ -26,7 +26,7 @@ export async function compile(image: Uint8Array, templateSignature: string, deps
   const size = imageSize(image);
   if (!size) throw new Error('not an image');
 
-  const blocks = await deps.analyze(image);
+  const blocks = await deps.analyze(image, templateSignature);
   // The phone already checked; this is the second lock. Nothing is kept from a written page.
   if (hasHandwriting(blocks)) throw new Refused('written');
   const layout = readLayout(blocks);

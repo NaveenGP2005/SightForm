@@ -79,7 +79,7 @@ const clauses = layout.fields.filter((f) => f.kind === 'checkbox').map((found) =
 
 const out = (name: string, value: unknown) =>
   writeFile(new URL(`../recorded/sample/${name}.json`, import.meta.url), JSON.stringify(value, null, 1) + '\n');
-await out('textract', { Note: 'Built from the sample layout, not recorded from AWS', Blocks: blocks });
+await out('textract', { Note: 'Built from the sample layout, not recorded from AWS', Signature: sample.templateSignature, Blocks: blocks });
 await out('questions', { fields });
 await out('audit', { clauses });
 console.log(`Wrote ${blocks.length} blocks, ${fields.length} questions, ${clauses.length} clauses.`);

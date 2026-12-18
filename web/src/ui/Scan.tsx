@@ -3,17 +3,16 @@ import { createSonar } from '../audio/sonar';
 import type { Speaker } from '../audio/tts';
 import { openCamera, type Camera } from '../capture/camera';
 import { loadScanner, type Scanner } from '../capture/client';
-import type { ScanOutcome } from '../capture/protocol';
+import type { KnownForm, ScanOutcome } from '../capture/protocol';
 import { runScan } from '../capture/scan';
-import type { Blueprint } from '../types';
 
 type Props = {
-  blueprint: Blueprint;
-  /** The blank form we know, to compare against. */
-  form: Blob;
+  /** The blank forms we know, to compare against. */
+  forms: KnownForm[];
   speaker: Speaker;
   intro: string;
-  onOutcome(outcome: ScanOutcome, ms: number): void;
+  /** The scanner still holds the photo; whoever takes it must close it. */
+  onOutcome(outcome: ScanOutcome, ms: number, scanner: Scanner): void;
   onError(message: string): void;
 };
 
@@ -41,12 +40,12 @@ export function Scan(props: Props) {
     };
 
     void (async () => {
-      const { blueprint, form, speaker, intro } = latest.current;
+      const { forms, speaker, intro } = latest.current;
       try {
         const started = performance.now();
         camera = await openCamera(video.current!);
         if (signal.aborted) return release();
-        scanner = await loadScanner(form, blueprint);
+        scanner = await loadScanner(forms);
         if (signal.aborted) return release();
         // Keep the screen on while the user is lining up the page.
         lock = await navigator.wakeLock?.request('screen').catch(() => undefined);
@@ -72,9 +71,11 @@ export function Scan(props: Props) {
           signal,
           intro,
         );
+        const kept = outcome && !signal.aborted ? scanner : undefined;
+        if (kept) scanner = undefined; // handed on, so not closed here
         release();
         finished = true;
-        if (outcome && !signal.aborted) latest.current.onOutcome(outcome, Math.round(performance.now() - started));
+        if (outcome && kept) latest.current.onOutcome(outcome, Math.round(performance.now() - started), kept);
       } catch (error) {
         release();
         finished = true;

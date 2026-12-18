@@ -33,19 +33,20 @@ export function CaptureTest() {
       <header>
         <h1>Capture test</h1>
         <p>Nothing leaves this device. <a href="./">Back to the app</a></p>
-        <p>So far only the printed sample form is recognised (samples/life-certificate.pdf).</p>
+        <p>The printed sample form is recognised; any other page shows as new_form. Nothing is sent from here.</p>
       </header>
       {error && <div className="error" role="alert">{error}</div>}
 
       {scanning > 0 && form.current ? (
         <Scan
           key={scanning}
-          blueprint={form.current.blueprint}
-          form={form.current.image}
+          forms={[{ blueprint: form.current.blueprint, image: form.current.image, source: 'builtin' }]}
           speaker={form.current.speaker}
           intro={scanning === 1 ? S.scan.intro : S.scan.again}
-          onOutcome={(outcome, ms) => {
-            const url = outcome.image && URL.createObjectURL(outcome.image);
+          onOutcome={(outcome, ms, scanner) => {
+            scanner.close();
+            const picture = outcome.image ?? outcome.fresh?.image;
+            const url = picture && URL.createObjectURL(picture);
             setAttempts((old) => [...old, { outcome, ms, url }]);
             setScanning(0);
           }}

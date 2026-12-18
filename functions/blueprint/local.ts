@@ -54,7 +54,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // Never the laptop's default login: that may be another account.
   if (real) process.env.AWS_PROFILE ??= 'sightform';
   // Recorded and live results are cached apart, so one can't be mistaken for the other.
-  const dir = fileURLToPath(new URL(real ? '../.data/live/' : '../.data/recorded/', import.meta.url));
+  const dir = process.env.DATA_DIR ?? fileURLToPath(new URL(real ? '../.data/live/' : '../.data/recorded/', import.meta.url));
   const backend = await startBackend(dir, Number(process.env.PORT ?? 8787), real ? live() : recorded());
   console.log(`Backend (${real ? `LIVE AWS, profile ${process.env.AWS_PROFILE}` : 'recorded results'}) on ${backend.url}`);
 }

@@ -2,8 +2,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { distance, MAX_DISTANCE } from '../../functions/shared/api';
 import { createGray, type Gray } from '../src/capture/image';
+import { prepareTemplate } from '../src/capture/match';
 import { crispness, pageSignature } from '../src/capture/newform';
-import { processNewPhoto } from '../src/capture/pipeline';
+import { processNewPhoto, processPhoto } from '../src/capture/pipeline';
 import { sample } from './helpers';
 import { boxOf, handwriting, loadForm, photograph, printed, write, type SceneOptions } from './scenes';
 
@@ -88,6 +89,22 @@ describe('writing on an unknown form', () => {
     const result = processNewPhoto(photo, photo, blueness);
     expect(result.status).toBe('written');
   });
+});
+
+describe('a form read from someone\'s photo', () => {
+  it('is recognised in other photos, and writing on it is still seen', () => {
+    // A photographed page is softer than a rendered one, and is the template for every later user.
+    const first = seen(form, { blur: 1, seed: 40 });
+    const template = prepareTemplate(first.page);
+    const again = (page: Gray, seed: number) =>
+      processPhoto(photograph(page, { seed, shade: 0.3, quad: [[0.14, 0.07], [0.87, 0.11], [0.93, 0.9], [0.06, 0.88]] }), template, blueprint);
+    const b = boxOf(blueprint, 'name');
+
+    expect(again(form, 41).status).toBe('blank');
+    const written = again(write(form, handwriting(b.x + 40, b.y + b.h / 2, 6, 5)), 42);
+    expect(written.status).toBe('written');
+    expect(written.report!.written).toEqual(['name']);
+  }, 30_000);
 });
 
 describe('a bad picture', () => {

@@ -1,16 +1,16 @@
-import type { Blueprint } from '../types';
 import type { Assessment } from './framing';
-import type { Frame, FromCapture, ScanOutcome, ToCapture } from './protocol';
+import type { Frame, FromCapture, KnownForm, ScanOutcome, ToCapture } from './protocol';
 
 export type Scanner = {
   assess(frame: Frame): Promise<Assessment>;
   process(photo: ImageBitmap): Promise<ScanOutcome>;
+  adopt(form: KnownForm): Promise<ScanOutcome>;
   close(): void;
 };
 
 type Request = ToCapture extends infer T ? (T extends ToCapture ? Omit<T, 'id'> : never) : never;
 
-export async function loadScanner(form: Blob, blueprint: Blueprint): Promise<Scanner> {
+export async function loadScanner(forms: KnownForm[]): Promise<Scanner> {
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
   const waiting = new Map<number, { resolve(m: FromCapture): void; reject(e: Error): void }>();
   let next = 0;
@@ -34,10 +34,11 @@ export async function loadScanner(form: Blob, blueprint: Blueprint): Promise<Sca
       worker.postMessage({ ...message, id }, transfer);
     });
 
-  await ask<'ready'>({ type: 'load', form, blueprint });
+  await ask<'ready'>({ type: 'load', forms });
   return {
     assess: async (frame) => (await ask<'assessment'>({ type: 'frame', frame }, [frame.data])).assessment,
     process: async (photo) => (await ask<'outcome'>({ type: 'photo', photo }, [photo])).outcome,
+    adopt: async (form) => (await ask<'outcome'>({ type: 'adopt', form })).outcome,
     close: () => { fail(new Error('Scanning stopped')); worker.terminate(); },
   };
 }

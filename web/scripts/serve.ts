@@ -1,10 +1,11 @@
 /**
  * Serves the built app with the same headers production will use, and keeps a
  * list of every request so tests can prove nothing was sent after sealing.
+ * Requests under /api go on to the backend, as CloudFront does in production.
  */
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
-import { createServer } from 'node:http';
+import { createServer, request as forward, type IncomingMessage, type ServerResponse } from 'node:http';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -22,11 +23,36 @@ export const HEADERS = {
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.svg': 'image/svg+xml',
+  '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json',
   '.webmanifest': 'application/manifest+json', '.onnx': 'application/octet-stream',
 };
 
-export async function startServer(dir = 'dist', port = 4173) {
+export const BACKEND = 'http://127.0.0.1:8787';
+
+function proxy(req: IncomingMessage, res: ServerResponse, backend: string | null) {
+  const unreachable = () => {
+    if (!res.headersSent) res.writeHead(502, HEADERS);
+    res.end();
+  };
+  if (!backend) return unreachable();
+  const to = new URL(req.url!.slice('/api'.length), backend);
+  const headers = Object.fromEntries(
+    ['content-type', 'content-length'].flatMap((h) => (req.headers[h] ? [[h, req.headers[h]!]] : [])),
+  );
+  const out = forward(to, { method: req.method, headers }, (reply) => {
+    res.writeHead(reply.statusCode ?? 502, {
+      ...HEADERS,
+      'Content-Type': reply.headers['content-type'] ?? 'application/octet-stream',
+      'Cache-Control': 'no-store',
+    });
+    reply.pipe(res);
+  });
+  out.on('error', unreachable);
+  req.pipe(out);
+}
+
+/** `backend` is where /api goes; null means there is none. */
+export async function startServer(dir = 'dist', port = 4173, backend: string | null = null) {
   const root = resolve(dir);
   const requests: { method: string; path: string }[] = [];
 
@@ -34,6 +60,7 @@ export async function startServer(dir = 'dist', port = 4173) {
     void (async () => {
       const path = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
       requests.push({ method: req.method ?? '', path });
+      if (path.startsWith('/api/')) return proxy(req, res, backend);
       const file = normalize(join(root, path === '/' ? 'index.html' : path));
       const inside = file === root || file.startsWith(root + sep);
       const info = inside ? await stat(file).catch(() => null) : null;
@@ -60,6 +87,8 @@ export async function startServer(dir = 'dist', port = 4173) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const { url } = await startServer();
+  const backend = process.env.BACKEND ?? BACKEND;
+  const { url } = await startServer('dist', 4173, backend);
   console.log(`SIGHTFORM on ${url}  (phone: adb reverse tcp:4173 tcp:4173, then open the same address)`);
+  console.log(`New forms are read by the backend at ${backend} (start it with "npm start" in functions/).`);
 }

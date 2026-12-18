@@ -1,0 +1,71 @@
+/**
+ * The only calls that leave the device (CLAUDE.md §4.2): a fingerprint of a
+ * layout, and the picture of an empty page. Nothing a person says or types can
+ * be passed to these functions' requests.
+ */
+import type { Job } from '../../../functions/shared/api';
+import type { Blueprint } from '../types';
+import { checkBlueprint } from './check';
+
+const BASE = '/api/blueprint';
+
+export type MatchResult =
+  | { kind: 'hit'; layoutId: string; blueprint: Blueprint }
+  | { kind: 'miss' }
+  /** No backend, or no connection. */
+  | { kind: 'unavailable' };
+
+export type CompileResult =
+  | { kind: 'done'; blueprint: Blueprint }
+  | { kind: 'failed'; reason: 'written' | 'no_fields' | 'error' };
+
+export async function matchForm(templateSignature: string): Promise<MatchResult> {
+  try {
+    const response = await fetch(`${BASE}/match`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ templateSignature }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const body = (await response.json()) as { layoutId?: string; blueprint?: unknown; error?: string };
+    if (response.ok && body.layoutId) {
+      return { kind: 'hit', layoutId: body.layoutId, blueprint: checkBlueprint(body.blueprint) };
+    }
+    return response.status === 404 && body.error === 'unknown form' ? { kind: 'miss' } : { kind: 'unavailable' };
+  } catch {
+    return { kind: 'unavailable' };
+  }
+}
+
+export async function formImage(layoutId: string): Promise<Blob> {
+  const response = await fetch(`${BASE}/${encodeURIComponent(layoutId)}/image`);
+  if (!response.ok) throw new Error(`No page for this form (${response.status})`);
+  return response.blob();
+}
+
+const POLL_MS = 1500;
+const GIVE_UP_MS = 180_000;
+
+/** Uploads the empty page and waits while the backend reads it. */
+export async function compileForm(image: Blob, templateSignature: string): Promise<CompileResult> {
+  try {
+    const body = new FormData();
+    body.set('image', image, 'blank-page.jpg');
+    body.set('templateSignature', templateSignature);
+    const started = await fetch(`${BASE}/compile`, { method: 'POST', body });
+    if (!started.ok) return { kind: 'failed', reason: 'error' };
+    const { jobId } = (await started.json()) as { jobId: string };
+
+    for (const until = Date.now() + GIVE_UP_MS; Date.now() < until; ) {
+      await new Promise((done) => setTimeout(done, POLL_MS));
+      const response = await fetch(`${BASE}/jobs/${encodeURIComponent(jobId)}`);
+      if (!response.ok) continue;
+      const job = (await response.json()) as Job;
+      if (job.status === 'done') return { kind: 'done', blueprint: checkBlueprint(job.blueprint) };
+      if (job.status === 'failed') return { kind: 'failed', reason: job.reason };
+    }
+    return { kind: 'failed', reason: 'error' };
+  } catch {
+    return { kind: 'failed', reason: 'error' };
+  }
+}

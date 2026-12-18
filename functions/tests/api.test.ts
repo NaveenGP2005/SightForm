@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -13,9 +14,11 @@ import { distance, type Job } from '../shared/api';
 import { checkClauses, SKIP_SENTENCE } from '../shared/checks';
 import { readLayout } from '../shared/textract';
 
-const SIGNATURE = 'ab'.repeat(32);
-const near = 'ab'.repeat(30) + 'aaaa';
-const far = '54'.repeat(32);
+/** The sample page's fingerprint, as the phone computes it. */
+const SIGNATURE = (JSON.parse(readFileSync(new URL('../../web/public/sample/blueprint.json', import.meta.url), 'utf8')) as Blueprint)
+  .templateSignature;
+const near = SIGNATURE.slice(0, 60) + [...SIGNATURE.slice(60)].map((c) => (parseInt(c, 16) ^ 1).toString(16)).join('');
+const far = [...SIGNATURE].map((c) => (parseInt(c, 16) ^ 15).toString(16)).join('');
 
 let dir: string;
 let backend: Awaited<ReturnType<typeof startBackend>>;
@@ -102,8 +105,8 @@ describe('when something is wrong', () => {
   });
 
   it('refuses a page with handwriting', async () => {
-    const analyze: Deps['analyze'] = async (image) => [
-      ...(await recorded().analyze(image)),
+    const analyze: Deps['analyze'] = async (image, signature) => [
+      ...(await recorded().analyze(image, signature)),
       { Id: 'hw', BlockType: 'WORD', Text: 'Shanta', TextType: 'HANDWRITING', Confidence: 91 },
     ];
     await expect(compile(png, SIGNATURE, await deps({ analyze }))).rejects.toThrow('written');
@@ -123,6 +126,10 @@ describe('when something is wrong', () => {
     expect((await compile(png, SIGNATURE, await deps({ auditor }))).auditStatus).toBe('failed');
   });
 
+  it('will not give another form the sample answers', async () => {
+    await expect(compile(png, far, await deps({}))).rejects.toThrow('no_fields');
+  });
+
   it('gives up when the questions cannot be written', async () => {
     const writer = { complete: async () => '{}' };
     await expect(compile(png, SIGNATURE, await deps({ writer }))).rejects.toThrow('questions');
@@ -130,7 +137,7 @@ describe('when something is wrong', () => {
 });
 
 describe('checks on the trap audit', async () => {
-  const layout = readLayout(await recorded().analyze(new Uint8Array()));
+  const layout = readLayout(await recorded().analyze(new Uint8Array(), SIGNATURE));
   const box = layout.fields.find((f) => f.label.includes('1,499'))!;
   const clause = (over: object) => ({ clauses: [{
     linkedFieldIds: [box.id], trap: true, trapType: 'paid_addon', costInr: 1499, required: false,

@@ -11,11 +11,12 @@ export type Response = { status: number; contentType: string; body: string | Uin
 const json = (status: number, value: unknown): Response => ({ status, contentType: 'application/json', body: JSON.stringify(value) });
 const refuse = (status: number, error: string) => json(status, { error });
 
-async function cached(signature: string, deps: Deps): Promise<Found | null> {
+/** The closest cached layout within `within` bits. */
+async function cached(signature: string, deps: Deps, within = MAX_DISTANCE): Promise<Found | null> {
   let best: { layoutId: string; bits: number } | null = null;
   for (const { layoutId, templateSignature } of await deps.store.layouts()) {
     const bits = distance(signature, templateSignature);
-    if (bits <= MAX_DISTANCE && (!best || bits < best.bits)) best = { layoutId, bits };
+    if (bits <= within && (!best || bits < best.bits)) best = { layoutId, bits };
   }
   const blueprint = best && (await deps.store.blueprint(best.layoutId));
   return blueprint ? { layoutId: blueprint.layoutId, blueprint } : null;
@@ -69,8 +70,9 @@ export async function runJob(jobId: string, templateSignature: string, deps: Dep
   try {
     const image = await deps.store.image(jobId);
     if (!image) throw new Error('image is gone');
-    // Someone else may have compiled the same form in the meantime.
-    let found = await cached(templateSignature, deps);
+    // Someone else may have compiled this very page in the meantime. A merely
+    // similar one is not reused: the phone asks for a compile when it doesn't fit.
+    let found = await cached(templateSignature, deps, 0);
     if (!found) {
       const blueprint = await compile(image, templateSignature, deps);
       await deps.store.saveImage(blueprint.layoutId, image);

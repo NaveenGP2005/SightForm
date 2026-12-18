@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { compileForm, formImage, matchForm } from '../api/blueprint';
 import { loadSampleForm } from '../api/sample';
 import { audioContext, earcon } from '../audio/context';
 import { createSpeaker, loadVoices, pickVoice, type Speaker } from '../audio/tts';
+import type { Scanner } from '../capture/client';
+import type { KnownForm, ScanOutcome } from '../capture/protocol';
+import { resolveForm } from '../forms/resolve';
+import { savedForms, saveForm } from '../forms/store';
 import { runInterview, type DecisionLogEntry, type Expect, type Heard, type InterviewIO } from '../interview/interview';
-import { parseCommand } from '../interview/normalise';
+import { parseCommand, parseYesNo } from '../interview/normalise';
 import { S } from '../interview/strings';
 import { loadPolicy } from '../policy/browser';
 import { createGuard } from '../seal/guard';
@@ -21,9 +26,9 @@ const guard = createGuard(window);
 /** `?typed` answers a scanned form by keyboard, without loading speech recognition. */
 const typedOnly = new URLSearchParams(location.search).has('typed');
 
-type Phase = 'start' | 'preparing' | 'scan' | 'rescan' | 'interview' | 'done';
+type Phase = 'start' | 'preparing' | 'scan' | 'asking' | 'rescan' | 'interview' | 'done';
 type Waiting = { expect: Expect; answer(text: string): void; typing(): void; listenAgain(): void };
-type Session = { vault: Vault; speaker: Speaker; mic?: Mic; stt?: Transcriber; blueprint: Blueprint; image: Blob };
+type Session = { vault: Vault; speaker: Speaker; mic?: Mic; stt?: Transcriber; blueprint: Blueprint; image: Blob; forms: KnownForm[] };
 
 const REASON: Record<string, string> = {
   deny_low_confidence: 'the print is too unclear',
@@ -48,7 +53,8 @@ export function App() {
   const [sealed, setSealed] = useState(false);
   const [attempts, setAttempts] = useState(0);
   const [scans, setScans] = useState(0); // counts scans; each gets a fresh camera screen
-  const scanned = useRef<(page: Blob) => void>(undefined);
+  const scanned = useRef<{ resolve(r: { outcome: ScanOutcome; scanner: Scanner }): void; reject(e: Error): void }>(undefined);
+  const again = useRef<() => void>(undefined);
   const session = useRef<Session>(undefined);
   const preview = useRef<HTMLCanvasElement>(null);
   const page = useRef<HTMLCanvasElement>(null);
@@ -173,13 +179,84 @@ export function App() {
     setPhase('done');
   }, [listen, redraw]);
 
-  /** Show the camera until a blank copy of the form has been captured. */
-  const scanForm = () =>
-    new Promise<Blob>((resolve) => {
-      scanned.current = resolve;
-      setScans(1);
+  /** Show the camera until there is a photo worth acting on. */
+  const scanOnce = () =>
+    new Promise<{ outcome: ScanOutcome; scanner: Scanner }>((resolve, reject) => {
+      scanned.current = { resolve, reject };
+      setScans((n) => n + 1);
       setPhase('scan');
     });
+
+  /** The one thing that is ever uploaded is the empty page, and only after a yes. */
+  const confirmSend = useCallback(async () => {
+    const { speaker } = session.current!;
+    let text: string = S.scan.consent;
+    for (let tries = 0; tries < 3; tries++) {
+      setPrompt(text);
+      setStatus('Speaking…');
+      await speaker.speak(text);
+      setStatus('');
+      const reply = (await listen('yesno')).text;
+      const command = parseCommand(reply);
+      if (command === 'stop' || command === 'skip') return false;
+      const answer = parseYesNo(reply);
+      if (answer) return answer === 'yes';
+      text = command === 'repeat' ? S.scan.consent : S.invalid.yesno;
+    }
+    return false;
+  }, [listen]);
+
+  /** Scan until there is an empty page and a blueprint for it. */
+  const scanForm = useCallback(async () => {
+    const s = session.current!;
+    for (;;) {
+      let why: string;
+      let next: string = S.scan.rescan;
+      let photo: Awaited<ReturnType<typeof scanOnce>> | undefined;
+      try {
+        photo = await scanOnce();
+        const { outcome, scanner } = photo;
+        setPrompt('');
+        setStatus('Looking for this form…');
+        setPhase('asking');
+        const result = await resolveForm(outcome, s.forms, {
+          match: matchForm,
+          formImage,
+          compile: compileForm,
+          confirmSend,
+          adopt: scanner.adopt,
+          say: async (text) => {
+            setPrompt(text);
+            setStatus('Please wait…');
+            await s.speaker.speak(text);
+          },
+          remember: (form) => saveForm(form).catch(() => {}), // a full disk only costs the cache
+        });
+        if ('page' in result) {
+          s.blueprint = result.blueprint;
+          s.image = result.page;
+          setStatus('');
+          return;
+        }
+        why = result.refused;
+        // The camera screen has already said why for these two.
+        if (outcome.status !== 'written' && outcome.status !== 'unknown_form') await s.speaker.speak(why);
+      } catch (e) {
+        why = photo ? S.scan.compileFailed : e instanceof Error ? e.message : String(e);
+        if (!photo) next = S.scan.noCamera;
+      } finally {
+        photo?.scanner.close();
+      }
+      setError(why);
+      setStatus('');
+      setPhase('rescan');
+      await new Promise<void>((tapped) => {
+        again.current = tapped;
+        void s.speaker.speak(next);
+      });
+      setError('');
+    }
+  }, [confirmSend]);
 
   const start = useCallback(async (withVoice: boolean, scan = false) => {
     audioContext(); // must be unlocked inside the tap
@@ -196,7 +273,12 @@ export function App() {
       const { blueprint, image } = await loadSampleForm();
       const vault = await Vault.open();
       await vault.clear();
-      session.current = { vault, speaker, blueprint, image };
+      const cached = scan ? await savedForms().catch(() => []) : [];
+      const forms: KnownForm[] = [
+        ...cached.map((f) => ({ ...f, source: 'cache' as const })),
+        { blueprint, image, source: 'builtin' },
+      ];
+      session.current = { vault, speaker, blueprint, image, forms };
 
       if (withVoice) {
         setStatus('Allow the microphone…');
@@ -204,8 +286,8 @@ export function App() {
         setStatus('Loading speech recognition on this device…');
         session.current.stt = await loadTranscriber(DEFAULT_MODEL);
       }
-      // The user's own page, straightened, takes the place of the sample image.
-      if (scan) session.current.image = await scanForm();
+      // The user's own page, straightened, takes the place of the sample.
+      if (scan) await scanForm();
       await interview(speaker);
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
@@ -214,7 +296,7 @@ export function App() {
       setStatus('');
       session.current?.mic?.close();
     }
-  }, [interview]);
+  }, [interview, scanForm]);
 
   const stop = () => {
     stopRequested.current = true;
@@ -224,7 +306,7 @@ export function App() {
 
   const savePdf = async () => {
     const url = URL.createObjectURL(await toPdf(page.current!));
-    const link = Object.assign(document.createElement('a'), { href: url, download: 'life-certificate-filled.pdf' });
+    const link = Object.assign(document.createElement('a'), { href: url, download: 'filled-form.pdf' });
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
     void session.current?.speaker.speak('Saved. Print it and sign in the signature box.');
@@ -264,7 +346,7 @@ export function App() {
 
       {phase === 'start' && (
         <section className="start">
-          <p>Fill a pension life certificate by voice. Your answers stay on this device.</p>
+          <p>Fill a paper form by voice. Your answers stay on this device.</p>
           <button className="primary big" onClick={() => void start(!typedOnly, true)}>Scan my paper form</button>
           <button className="big" onClick={() => void start(true)}>Try the sample form with voice</button>
           <button className="big" onClick={() => void start(false)}>Try it by typing</button>
@@ -279,34 +361,33 @@ export function App() {
       {phase === 'scan' && session.current && (
         <Scan
           key={scans}
-          blueprint={session.current.blueprint}
-          form={session.current.image}
+          forms={session.current.forms}
           speaker={session.current.speaker}
           intro={scans === 1 ? S.scan.intro : S.scan.again}
-          onOutcome={(outcome) => {
-            if (outcome.image) scanned.current?.(outcome.image);
-            else {
-              setError(outcome.status === 'written' ? S.scan.written : S.scan.unknown);
-              setPhase('rescan');
-              void session.current?.speaker.speak(S.scan.rescan);
-            }
-          }}
-          onError={(message) => {
-            setError(message);
-            setPhase('rescan');
-            void session.current?.speaker.speak(S.scan.noCamera);
-          }}
+          onOutcome={(outcome, _, scanner) => scanned.current?.resolve({ outcome, scanner })}
+          onError={(message) => scanned.current?.reject(new Error(message))}
         />
+      )}
+
+      {phase === 'asking' && (
+        <section className="talk">
+          <p className="prompt" aria-live="polite">{prompt}</p>
+          <p className="status" role="status">{status}</p>
+          {waiting && (
+            <>
+              <div className="row">
+                <button className="big" onClick={() => submit('yes')}>Yes, send it</button>
+                <button className="big" onClick={() => submit('no')}>No</button>
+              </div>
+              <button disabled={!session.current?.mic} onClick={() => waiting.listenAgain()}>🎤 Listen</button>
+            </>
+          )}
+        </section>
       )}
 
       {phase === 'rescan' && (
         <section className="scan">
-          <button
-            className="primary shoot"
-            onClick={() => { setError(''); setScans((n) => n + 1); setPhase('scan'); }}
-          >
-            Scan again
-          </button>
+          <button className="primary shoot" onClick={() => again.current?.()}>Scan again</button>
           <button className="big" onClick={() => location.reload()}>Back to the start</button>
         </section>
       )}

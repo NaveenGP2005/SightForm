@@ -41,3 +41,34 @@ export function inkPerField(page: Page) {
     return out;
   });
 }
+
+/** A camera that shows whatever picture the test puts in front of it. */
+export async function fakeCamera(page: Page) {
+  await page.addInitScript(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1920;
+    const ctx = canvas.getContext('2d')!;
+    let picture: ImageBitmap | undefined;
+    const paint = () => {
+      ctx.fillStyle = '#282828';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (picture) ctx.drawImage(picture, 0, 0);
+    };
+    setInterval(paint, 50); // a canvas stream only sends frames when repainted
+    Object.assign(window, {
+      __show: async (png: string) => {
+        const bytes = Uint8Array.from(atob(png), (c) => c.charCodeAt(0));
+        picture = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+        paint();
+      },
+    });
+    navigator.mediaDevices.getUserMedia = async () => {
+      paint();
+      return canvas.captureStream(20);
+    };
+  });
+}
+
+export const showPicture = (page: Page, png: string) =>
+  page.evaluate((data) => (window as unknown as { __show(p: string): Promise<void> }).__show(data), png);
