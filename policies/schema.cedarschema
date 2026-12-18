@@ -1,0 +1,19 @@
+entity User;
+entity Agent;
+entity Field {
+  kind: String,
+  required: Bool,
+  optional: Bool,
+  ocrConfidence: Long,
+  trapFlag: Bool,
+  auditOk: Bool,
+};
+
+action fill, tick appliesTo {
+  principal: [User, Agent],
+  resource: Field,
+  context: {
+    userConfirmed: Bool,
+    warningHeard: Bool,
+  },
+};
