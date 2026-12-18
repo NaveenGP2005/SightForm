@@ -1,0 +1,32 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; --bg: #0b1220; --card: #16213a; --ink: #f4f7ff; --accent: #ffd166; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-size: 18px; }
+main { max-width: 640px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+header h1 { margin: 0; letter-spacing: 3px; font-size: 1.5rem; }
+header p, .hint { margin: 4px 0 0; color: #a9b7d6; font-size: 0.9rem; }
+a { color: var(--accent); }
+button, input, select { font: inherit; min-height: 52px; border-radius: 12px; border: 2px solid #3a4a70; background: var(--card); color: var(--ink); padding: 8px 16px; }
+button:disabled, input:disabled { opacity: 0.45; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 4px solid var(--accent); }
+.primary { background: var(--accent); border-color: var(--accent); color: #10151f; font-weight: 700; }
+.danger { border-color: #e5636a; }
+.big { min-height: 72px; font-size: 1.2rem; width: 100%; }
+.start, .talk, .answer { display: flex; flex-direction: column; gap: 12px; }
+.row, form { display: flex; gap: 8px; }
+.row > * { flex: 1; }
+form input { flex: 1; min-width: 0; }
+.prompt { font-size: 1.45rem; line-height: 1.35; margin: 0; }
+.status { color: var(--accent); margin: 0; min-height: 1.4em; }
+.heard { margin: 0; color: #a9b7d6; }
+.seal { background: #123524; border: 2px solid #3ec585; border-radius: 12px; padding: 10px 14px; font-size: 0.95rem; }
+.seal.bad, .error { background: #3d1a1f; border: 2px solid #e5636a; border-radius: 12px; padding: 10px 14px; }
+.warning { background: #4a3200; border: 3px solid var(--accent); border-radius: 12px; padding: 14px; font-weight: 700; }
+.page { position: relative; }
+.page canvas { width: 100%; display: block; border-radius: 6px; background: #fff; }
+.highlight { position: absolute; border: 3px solid #ff7a00; background: #ff7a0022; border-radius: 4px; }
+.log { padding: 0; list-style: none; font-size: 0.85rem; }
+.log h2 { font-size: 1rem; margin: 0 0 6px; }
+.log ul { padding: 0; margin: 0; list-style: none; }
+.log li { padding: 6px 10px; margin-bottom: 4px; border-radius: 8px; background: var(--card); }
+li.allow b { color: #3ec585; }
+li.deny b { color: #ff8a90; }

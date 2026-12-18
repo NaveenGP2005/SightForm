@@ -1,6 +1,6 @@
 import type { FromWorker, ToWorker } from './protocol';
 
-export type Transcript = { text: string; ms: number };
+export type Transcript = { text: string; ms: number; blocked: number };
 export type Transcriber = {
   transcribe(audio: Float32Array): Promise<Transcript>;
   seal(): void;

@@ -6,5 +6,5 @@ export type ToWorker =
 
 export type FromWorker =
   | { type: 'ready' }
-  | { type: 'result'; id: number; text: string; ms: number }
+  | { type: 'result'; id: number; text: string; ms: number; blocked: number }
   | { type: 'error'; id?: number; message: string };

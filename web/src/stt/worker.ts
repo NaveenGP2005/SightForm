@@ -36,7 +36,7 @@ self.onmessage = async ({ data }: MessageEvent<ToWorker>) => {
       const start = performance.now();
       const output = await recogniser(data.audio, { max_new_tokens: 80 });
       const text = (Array.isArray(output) ? output[0]!.text : output.text).trim();
-      reply({ type: 'result', id: data.id, text, ms: Math.round(performance.now() - start) });
+      reply({ type: 'result', id: data.id, text, ms: Math.round(performance.now() - start), blocked: guard.attempts() });
     }
   } catch (error) {
     reply({ type: 'error', ...(data.type === 'transcribe' ? { id: data.id } : {}), message: String(error) });

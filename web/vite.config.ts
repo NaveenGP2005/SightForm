@@ -20,6 +20,8 @@ function precacheList(): Plugin {
       for (const path of walk('dist').sort()) {
         const url = '/' + relative('dist', path).replaceAll('\\', '/');
         if (url === '/sw.js' || url === '/precache.json') continue;
+        // The bundler emits a second copy of the ONNX runtime; the worker loads /ort/ instead.
+        if (/^\/assets\/ort-wasm.*\.wasm$/.test(url)) continue;
         hash.update(url).update(readFileSync(path));
         const model = /^\/models\/([^/]+)\//.exec(url)?.[1];
         if (model) (models[model] ??= []).push(url);
