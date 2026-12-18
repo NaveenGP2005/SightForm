@@ -13,7 +13,7 @@ import { openMic, type Mic } from '../stt/mic';
 import type { Blueprint, Field } from '../types';
 import { Vault } from '../vault/vault';
 import { cacheForOffline } from './setup';
-import { DEFAULT_MODEL } from './config';
+import { DEFAULT_MODEL, PAUSE_MS } from './config';
 
 const guard = createGuard(window);
 
@@ -104,7 +104,7 @@ export function App() {
         await earcon('listen');
         if (signal.aborted) return;
         setStatus('Listening…');
-        const audio = await s.mic.capture(signal);
+        const audio = await s.mic.capture(signal, PAUSE_MS[expect]);
         if (signal.aborted) return;
         if (!audio) return settle({ text: '', source: 'voice' });
         setStatus('Understanding on this device…');

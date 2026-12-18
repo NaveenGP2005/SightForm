@@ -4,7 +4,7 @@ import { audioContext, earcon } from '../audio/context';
 import { parseDate, parseDigits, parseName, parseYesNo, parseCommand } from '../interview/normalise';
 import { loadTranscriber, type Transcriber } from '../stt/client';
 import { openMic, type Mic } from '../stt/mic';
-import { MODELS } from './config';
+import { MODELS, PAUSE_MS } from './config';
 import { cacheForOffline } from './setup';
 
 type Item = { show: string; want: string; parse: (heard: string) => string | null };
@@ -59,7 +59,8 @@ export function SpeechTest() {
     setBusy(true);
     await earcon('listen');
     setStatus('Speak now…');
-    const audio = await mic.capture();
+    const expect = /^[\d ]+$/.test(item!.show) ? 'digits' : /^(yes|skip)$/.test(item!.show) ? 'yesno' : 'text';
+    const audio = await mic.capture(undefined, PAUSE_MS[expect]);
     if (!audio) setStatus('Nothing heard. Try again.');
     else {
       setStatus('Recognising…');

@@ -72,9 +72,10 @@ test('fills the sample form offline and sends nothing after sealing', async ({ p
   expect(server.requests.slice(sealedAt)).toEqual([]);
   await expect(page.locator('.seal')).not.toContainText('sealed: 0');
 
-  // The app still opens with the network off.
+  // A whole new form can be started with the network off.
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Try it by typing' })).toBeVisible();
+  await page.getByRole('button', { name: 'Try it by typing' }).click();
+  await expect(page.locator('main[data-turn="1"]')).toBeVisible();
   expect(errors).toEqual([]);
 });

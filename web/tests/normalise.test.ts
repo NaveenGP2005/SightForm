@@ -19,6 +19,11 @@ describe('digits', () => {
     ['१२३४', '1234'],
     ['my number is 98765 43210', '9876543210'],
     ['five to for eight', '5248'],
+    // Formats Whisper actually produced in the browser tests.
+    ['9,000, 012, 345.', '9000012345'],
+    ['5-0-1-0 0-2-3-4 5-6-7-8', '501002345678'],
+    ['890-6', '8906'],
+    ['4.567', '4567'],
   ])('%s', (said, want) => expect(parseDigits(said)).toBe(want));
 
   it.each(['', '[BLANK_AUDIO]', 'thank you', 'one two maybe', 'double'])('refuses to guess: %s', (said) =>
