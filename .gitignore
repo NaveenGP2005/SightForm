@@ -13,3 +13,7 @@ web/tests/e2e/.audio/
 .claude/settings.local.json
 # local backend data
 functions/.data/
+
+# Lambda bundle
+infra/.build/
+.aws-sam/
