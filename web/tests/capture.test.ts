@@ -73,15 +73,13 @@ describe('finding the page', () => {
 });
 
 describe('the kept image', () => {
-  it('keeps everything the form prints, right to the bottom line', () => {
+  it('takes the bottom line and the outer strip from the blank form, with nothing else in them', () => {
+    const rows = (image: Gray, from: number, to: number) => Buffer.from(image.data.subarray(from * image.width, to * image.width));
+    const footer = 2262; // just above the last printed line, which spans rows 2266-2287
     const page = run(form).page!;
-    const dark = (image: Gray, fromRow: number) =>
-      image.data.subarray(fromRow * image.width).reduce((n, v) => n + (v < 180 ? 1 : 0), 0);
-    const footer = Math.round(form.height * 0.96);
-    expect(dark(page, footer)).toBeGreaterThan(dark(form, footer) * 0.6);
-    // Nothing else survives in the unchecked strip.
+    expect(rows(page, footer, form.height).equals(rows(form, footer, form.height))).toBe(true);
     const noted = run(write(form, handwriting(30, 20, 1, 3))).page!;
-    expect(noted.data.subarray(0, noted.width * 40).every((v) => v === 255)).toBe(true);
+    expect(rows(noted, 0, 40).equals(rows(form, 0, 40))).toBe(true);
   }, 60_000);
 });
 

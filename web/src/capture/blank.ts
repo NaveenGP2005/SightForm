@@ -136,15 +136,28 @@ function driftAlong(page: Gray, template: Gray, area: Area, dx: number): (x: num
 /** The outer strip that is not checked for writing. */
 const edge = (width: number, height: number) => ({ x: Math.round(width * 0.03), y: Math.round(height * 0.025) });
 
-/** Whitens the unchecked strip, except where the form prints, so a kept image holds only what was checked. */
+/**
+ * Replaces the unchecked outer strip with the blank form's own, so a kept image
+ * holds only what was checked. At the top and bottom the join is moved into a gap
+ * between printed lines, so that no line of print is cut in half.
+ */
 export function clearEdges(page: Gray, template: Gray): Gray {
   const { width, height } = page;
   const { x: mx, y: my } = edge(width, height);
-  const printed = printedMask(template, 4);
+  const unprinted = (y: number) => template.data.subarray(y * width, (y + 1) * width).every((v) => v >= PRINT);
+  const gap = (y: number) => {
+    for (let v = y - 8; v <= y + 8; v++) if (v >= 0 && v < height && !unprinted(v)) return false;
+    return true;
+  };
+  let top = my;
+  while (top < height / 4 && !gap(top)) top++;
+  let bottom = height - my;
+  while (bottom > (height * 3) / 4 && !gap(bottom)) bottom--;
+
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x;
-      if ((x < mx || y < my || x >= width - mx || y >= height - my) && !printed[i]) page.data[i] = 255;
+      if (x < mx || x >= width - mx || y < top || y >= bottom) page.data[i] = template.data[i]!;
     }
   }
   return page;
