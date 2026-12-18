@@ -18,6 +18,24 @@ describe('Cedar rules', () => {
     expect(answer).toMatchObject({ type: 'success', validationErrors: [], validationWarnings: [] });
   });
 
+  it('never lets the app itself fill or tick, even with everything confirmed', () => {
+    for (const action of ['fill', 'tick']) {
+      const answer = cedar.isAuthorized({
+        principal: { type: 'Agent', id: 'sightform' },
+        action: { type: 'Action', id: action },
+        resource: { type: 'Field', id: 'f' },
+        context: { userConfirmed: true, warningHeard: true },
+        policies: { staticPolicies: policiesById(cedar, policyText) },
+        entities: [{
+          uid: { type: 'Field', id: 'f' },
+          attrs: { kind: 'text', required: true, optional: false, ocrConfidence: 99, trapFlag: false, auditOk: true },
+          parents: [],
+        }],
+      });
+      expect(answer).toMatchObject({ type: 'success', response: { decision: 'deny', diagnostics: { errors: [] } } });
+    }
+  });
+
   it('allows a confirmed value, required or optional', () => {
     expect(policy(field(), 'fill', yes)).toEqual({ allowed: true });
     expect(policy(field({ required: false, optional: true }), 'fill', yes)).toEqual({ allowed: true });

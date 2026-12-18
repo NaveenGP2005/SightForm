@@ -271,8 +271,9 @@ export function App() {
             <section className="answer">
               {waiting?.expect === 'yesno' && (
                 <div className="row">
-                  <button className="primary big" onClick={() => submit('yes')}>Yes</button>
-                  <button className="big" onClick={() => submit('no')}>No</button>
+                  {/* On a trap box the safe answer is the highlighted one. */}
+                  <button className={current?.trapFlag ? 'big' : 'primary big'} onClick={() => submit('yes')}>Yes</button>
+                  <button className={current?.trapFlag ? 'primary big' : 'big'} onClick={() => submit('no')}>No</button>
                 </div>
               )}
               <form

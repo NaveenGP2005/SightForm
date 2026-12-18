@@ -24,6 +24,8 @@ test('fills the sample form offline and sends nothing after sealing', async ({ p
     await expect(page.locator(`main[data-turn="${i + 1}"]`)).toBeVisible();
     await expect(input).toBeEnabled();
     await page.waitForTimeout(350); // the app ignores impossibly fast answers
+    // The insurance question, with its warning: kept for a visual check.
+    if (i === HAPPY_ANSWERS.length - 1) await page.screenshot({ path: 'test-results/warning.png' });
     await input.fill(answer);
     await input.press('Enter');
   }
