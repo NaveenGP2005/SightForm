@@ -25,9 +25,12 @@ function send(message: object, onProgress?: (done: number, total: number) => voi
 
 export async function startOfflineWorker(): Promise<void> {
   await navigator.serviceWorker.register('/sw.js');
-  await navigator.serviceWorker.ready;
+  const registration = await navigator.serviceWorker.ready;
   if (!navigator.serviceWorker.controller) {
-    await new Promise<void>((ok) => navigator.serviceWorker.addEventListener('controllerchange', () => ok(), { once: true }));
+    const taken = new Promise<void>((ok) => navigator.serviceWorker.addEventListener('controllerchange', () => ok(), { once: true }));
+    // After a hard refresh the page isn't controlled, and won't be unless the worker is asked.
+    registration.active?.postMessage({ type: 'claim' });
+    await taken;
   }
 }
 

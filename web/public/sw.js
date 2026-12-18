@@ -45,6 +45,7 @@ self.addEventListener('message', (event) => {
   const { type, version, files } = event.data ?? {};
   event.waitUntil(
     (async () => {
+      if (type === 'claim') await self.clients.claim();
       if (type === 'precache') await precache(version, files, port);
       if (type === 'seal') await setSealed(true);
       if (type === 'unseal') await setSealed(false);
