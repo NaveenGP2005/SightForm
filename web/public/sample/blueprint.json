@@ -1,0 +1,417 @@
+{
+  "layoutId": "winterfield-life-certificate-v1",
+  "formTitle": "Life Certificate and Pension Resumption Request",
+  "page": {
+    "widthPx": 1654,
+    "heightPx": 2339
+  },
+  "templateSignature": "fixture",
+  "auditStatus": "ok",
+  "fields": [
+    {
+      "id": "name",
+      "labelEn": "Full name",
+      "kind": "text",
+      "required": true,
+      "piiCategory": "name",
+      "questions": {
+        "en-IN": "What is your full name, as written on your pension papers?",
+        "hi-IN": "आपके पेंशन काग़ज़ों पर लिखा पूरा नाम क्या है?"
+      },
+      "box": {
+        "x": 0.37485,
+        "y": 0.15904,
+        "w": 0.56469,
+        "h": 0.03591
+      },
+      "labelBox": {
+        "x": 0.06046,
+        "y": 0.16866,
+        "w": 0.31439,
+        "h": 0.01667
+      },
+      "optional": false,
+      "ocrConfidence": 99,
+      "trapFlag": false
+    },
+    {
+      "id": "ppo",
+      "labelEn": "Pension order number",
+      "kind": "number",
+      "required": true,
+      "piiCategory": "other",
+      "validation": {
+        "regex": "^\\d{12}$",
+        "length": 12
+      },
+      "questions": {
+        "en-IN": "What is your pension payment order number? It has twelve digits.",
+        "hi-IN": "आपका पेंशन पेमेंट ऑर्डर नंबर क्या है? इसमें बारह अंक होते हैं।"
+      },
+      "box": {
+        "x": 0.37485,
+        "y": 0.20436,
+        "w": 0.56469,
+        "h": 0.03591
+      },
+      "labelBox": {
+        "x": 0.06046,
+        "y": 0.21398,
+        "w": 0.31439,
+        "h": 0.01667
+      },
+      "optional": false,
+      "ocrConfidence": 99,
+      "trapFlag": false
+    },
+    {
+      "id": "account",
+      "labelEn": "Account number",
+      "kind": "number",
+      "required": true,
+      "piiCategory": "bank",
+      "validation": {
+        "regex": "^\\d{9,18}$"
+      },
+      "questions": {
+        "en-IN": "What is your pension bank account number?",
+        "hi-IN": "आपका पेंशन बैंक खाता नंबर क्या है?"
+      },
+      "box": {
+        "x": 0.37485,
+        "y": 0.24968,
+        "w": 0.56469,
+        "h": 0.03591
+      },
+      "labelBox": {
+        "x": 0.06046,
+        "y": 0.2593,
+        "w": 0.31439,
+        "h": 0.01667
+      },
+      "optional": false,
+      "ocrConfidence": 99,
+      "trapFlag": false
+    },
+    {
+      "id": "aadhaar",
+      "labelEn": "Aadhaar number",
+      "kind": "number",
+      "required": true,
+      "piiCategory": "aadhaar",
+      "validation": {
+        "regex": "^\\d{12}$",
+        "length": 12
+      },
+      "questions": {
+        "en-IN": "I need your Aadhaar number, four digits at a time.",
+        "hi-IN": "मुझे आपका आधार नंबर चाहिए, एक बार में चार अंक।"
+      },
+      "box": {
+        "x": 0.37485,
+        "y": 0.295,
+        "w": 0.56469,
+        "h": 0.03591
+      },
+      "labelBox": {
+        "x": 0.06046,
+        "y": 0.30462,
+        "w": 0.31439,
+        "h": 0.01667
+      },
+      "optional": false,
+      "ocrConfidence": 99,
+      "trapFlag": false
+    },
+    {
+      "id": "dob",
+      "labelEn": "Date of birth",
+      "kind": "date",
+      "required": true,
+      "piiCategory": "dob",
+      "questions": {
+        "en-IN": "What is your date of birth?",
+        "hi-IN": "आपकी जन्म तारीख़ क्या है?"
+      },
+      "box": {
+        "x": 0.37485,
+        "y": 0.34032,
+        "w": 0.56469,
+        "h": 0.03591
+      },
+      "labelBox": {
+        "x": 0.06046,
+        "y": 0.34994,
+        "w": 0.31439,
+        "h": 0.01667
+      },
+      "optional": false,
+      "ocrConfidence": 99,
+      "trapFlag": false
+    },
+    {
+      "id": "mobile",
+      "labelEn": "Mobile number",
+      "kind": "number",
+      "required": true,
+      "piiCategory": "phone",
+      "validation": {
+        "regex": "^\\d{10}$",
+        "length": 10
+      },
+      "questions": {
+        "en-IN": "What is your ten digit mobile number?",
+        "hi-IN": "आपका दस अंकों का मोबाइल नंबर क्या है?"
+      },
+      "box": {
+        "x": 0.37485,
+        "y": 0.38563,
+        "w": 0.56469,
+        "h": 0.03591
+      },
+      "labelBox": {
+        "x": 0.06046,
+        "y": 0.39525,
+        "w": 0.31439,
+        "h": 0.01667
+      },
+      "optional": false,
+      "ocrConfidence": 99,
+      "trapFlag": false
+    },
+    {
+      "id": "address",
+      "labelEn": "Address",
+      "kind": "text",
+      "required": true,
+      "piiCategory": "address",
+      "questions": {
+        "en-IN": "What is your present address?",
+        "hi-IN": "आपका मौजूदा पता क्या है?"
+      },
+      "box": {
+        "x": 0.37485,
+        "y": 0.43095,
+        "w": 0.56469,
+        "h": 0.05472
+      },
+      "labelBox": {
+        "x": 0.06046,
+        "y": 0.44998,
+        "w": 0.31439,
+        "h": 0.01667
+      },
+      "optional": false,
+      "ocrConfidence": 99,
+      "trapFlag": false
+    },
+    {
+      "id": "email",
+      "labelEn": "Email",
+      "kind": "text",
+      "required": false,
+      "piiCategory": "other",
+      "questions": {
+        "en-IN": "Do you have an email address? It is optional. Say it, or say skip.",
+        "hi-IN": "क्या आपका ईमेल पता है? यह वैकल्पिक है। बताइए, या स्किप कहिए।"
+      },
+      "box": {
+        "x": 0.37485,
+        "y": 0.49508,
+        "w": 0.56469,
+        "h": 0.03591
+      },
+      "labelBox": {
+        "x": 0.06046,
+        "y": 0.5047,
+        "w": 0.31439,
+        "h": 0.01667
+      },
+      "optional": true,
+      "ocrConfidence": 99,
+      "trapFlag": false
+    },
+    {
+      "id": "passbook",
+      "labelEn": "Old passbook reference",
+      "kind": "number",
+      "required": false,
+      "ocrConfidence": 62,
+      "questions": {
+        "en-IN": "What is your old passbook reference?",
+        "hi-IN": "आपका पुराना पासबुक संदर्भ क्या है?"
+      },
+      "box": {
+        "x": 0.37485,
+        "y": 0.5404,
+        "w": 0.56469,
+        "h": 0.03591
+      },
+      "labelBox": {
+        "x": 0.06046,
+        "y": 0.55002,
+        "w": 0.31439,
+        "h": 0.01667
+      },
+      "optional": true,
+      "trapFlag": false
+    },
+    {
+      "id": "decl_alive",
+      "labelEn": "Declaration of life",
+      "kind": "checkbox",
+      "required": true,
+      "questions": {
+        "en-IN": "The form says: I declare that I am alive and the details above are true. Say yes to tick it.",
+        "hi-IN": "फ़ॉर्म में लिखा है: मैं घोषणा करता हूँ कि मैं जीवित हूँ और ऊपर की जानकारी सही है। टिक करने के लिए हाँ कहिए।"
+      },
+      "box": {
+        "x": 0.06046,
+        "y": 0.61693,
+        "w": 0.03507,
+        "h": 0.0248
+      },
+      "labelBox": {
+        "x": 0.11366,
+        "y": 0.61693,
+        "w": 0.56461,
+        "h": 0.02172
+      },
+      "optional": false,
+      "ocrConfidence": 99,
+      "trapFlag": false
+    },
+    {
+      "id": "decl_employment",
+      "labelEn": "Not re-employed",
+      "kind": "checkbox",
+      "required": true,
+      "questions": {
+        "en-IN": "The form says: I have not been re-employed since retiring. If that is true, say yes.",
+        "hi-IN": "फ़ॉर्म में लिखा है: सेवानिवृत्ति के बाद मुझे दोबारा नौकरी नहीं मिली है। अगर यह सही है तो हाँ कहिए।"
+      },
+      "box": {
+        "x": 0.06046,
+        "y": 0.6537,
+        "w": 0.03507,
+        "h": 0.0248
+      },
+      "labelBox": {
+        "x": 0.11366,
+        "y": 0.6537,
+        "w": 0.40758,
+        "h": 0.02172
+      },
+      "optional": false,
+      "ocrConfidence": 99,
+      "trapFlag": false
+    },
+    {
+      "id": "sms",
+      "labelEn": "SMS alerts",
+      "kind": "checkbox",
+      "required": false,
+      "questions": {
+        "en-IN": "Do you want free pension alerts by SMS? Say yes, or skip.",
+        "hi-IN": "क्या आप मुफ़्त एसएमएस पेंशन अलर्ट चाहते हैं? हाँ या स्किप कहिए।"
+      },
+      "box": {
+        "x": 0.06046,
+        "y": 0.69047,
+        "w": 0.03507,
+        "h": 0.0248
+      },
+      "labelBox": {
+        "x": 0.11366,
+        "y": 0.69047,
+        "w": 0.41078,
+        "h": 0.02172
+      },
+      "optional": true,
+      "ocrConfidence": 99,
+      "trapFlag": false
+    },
+    {
+      "id": "health_shield",
+      "labelEn": "Winter Health Shield insurance",
+      "kind": "checkbox",
+      "required": false,
+      "trapFlag": true,
+      "questions": {
+        "en-IN": "Do you want to buy the Winter Health Shield insurance? Say yes, or skip.",
+        "hi-IN": "क्या आप विंटर हेल्थ शील्ड बीमा ख़रीदना चाहते हैं? हाँ या स्किप कहिए।"
+      },
+      "box": {
+        "x": 0.06046,
+        "y": 0.72723,
+        "w": 0.03507,
+        "h": 0.0248
+      },
+      "labelBox": {
+        "x": 0.11366,
+        "y": 0.72723,
+        "w": 0.82588,
+        "h": 0.04087
+      },
+      "optional": true,
+      "ocrConfidence": 99
+    },
+    {
+      "id": "signature",
+      "labelEn": "Signature",
+      "kind": "signature",
+      "box": {
+        "x": 0.5526,
+        "y": 0.85464,
+        "w": 0.38694,
+        "h": 0.07268
+      },
+      "labelBox": {
+        "x": 0.5526,
+        "y": 0.85464,
+        "w": 0.38694,
+        "h": 0.07268
+      },
+      "required": true,
+      "optional": false,
+      "ocrConfidence": 99,
+      "trapFlag": false,
+      "questions": {
+        "en-IN": "Sign here yourself.",
+        "hi-IN": "यहाँ ख़ुद हस्ताक्षर करें।"
+      }
+    }
+  ],
+  "clauses": [
+    {
+      "id": "c_health_shield",
+      "text": "Yes, enrol me in Winter Health Shield insurance, ₹1,499 per year, debited from my pension account. (Optional)",
+      "box": {
+        "x": 0.11366,
+        "y": 0.72723,
+        "w": 0.82588,
+        "h": 0.04087
+      },
+      "linkedFieldIds": [
+        "health_shield"
+      ],
+      "trap": true,
+      "trapType": "paid_addon",
+      "costInr": 1499,
+      "required": false,
+      "explanation": {
+        "en-IN": "Stop. Optional insurance: ₹1,499 a year, taken from your pension. Your life certificate does not need it. Say SKIP to leave it unticked.",
+        "hi-IN": "रुकिए। यह वैकल्पिक बीमा है: हर साल ₹1,499 आपकी पेंशन से कटेंगे। जीवन प्रमाणपत्र के लिए इसकी ज़रूरत नहीं है। छोड़ने के लिए स्किप कहिए।"
+      }
+    }
+  ],
+  "signatureBoxes": [
+    {
+      "x": 0.5526,
+      "y": 0.85464,
+      "w": 0.38694,
+      "h": 0.07268
+    }
+  ],
+  "createdAt": "2026-12-18T00:00:00.000Z"
+}
