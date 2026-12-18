@@ -6,6 +6,8 @@ $phrases = [ordered]@{
   aadhaar1 = '0 1 2 3'; aadhaar2 = '4 5 6 7'; aadhaar3 = '8 9 0 6'
   dob = 'Fifth March, nineteen fifty two'; mobile = '9 0 0 0, 0 1 2, 3 4 5'
   address = 'Twelve Lake View Road, Mysuru'; yes = 'Yes'; no = 'No'; skip = 'Skip'
+  spellfirst = 'N for Nagpur, A for apple, V for van, E for elephant, E for elephant, N for Nagpur'
+  spelllast = 'P for parrot, A for apple, T for tiger, I for India, L for lion'
 }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $format = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)

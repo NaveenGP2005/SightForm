@@ -34,7 +34,8 @@ self.onmessage = async ({ data }: MessageEvent<ToWorker>) => {
     if (data.type === 'transcribe') {
       if (!recogniser) throw new Error('Speech model is not loaded');
       const start = performance.now();
-      const output = await recogniser(data.audio, { max_new_tokens: 80 });
+      // Room for a name spelled out as "N for Nagpur, A for apple, ...".
+      const output = await recogniser(data.audio, { max_new_tokens: 160 });
       const text = (Array.isArray(output) ? output[0]!.text : output.text).trim();
       reply({ type: 'result', id: data.id, text, ms: Math.round(performance.now() - start), blocked: guard.attempts() });
     }

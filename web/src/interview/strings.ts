@@ -7,6 +7,13 @@ export const S = {
   confirm: (label: string, spoken: string) => `${label}: ${spoken}. Is that right? Say yes or no.`,
   notHeard: 'I did not hear you.',
   again: 'Please say it again.',
+  confirmName: (label: string, name: string, letters: string) =>
+    `${label}: ${name}. Spelled ${letters}. Is that right? Say yes or no.`,
+  spell: {
+    first: 'Let us spell it. Say each letter with a word, like N for Nagpur, A for apple. Spell your first name.',
+    last: 'Now spell your surname the same way, or say skip.',
+    invalid: 'I did not get the letters. Say each letter with a word, like N for Nagpur.',
+  },
   invalid: {
     digits: (n: string) => `I need ${n}. Please say the digits again, one by one.`,
     aadhaar: 'That Aadhaar number does not pass its check. One digit is wrong. Please say it again.',

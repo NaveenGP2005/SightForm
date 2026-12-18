@@ -4,9 +4,9 @@ import { Endpointer, resample } from './endpoint';
 export type Mic = {
   /**
    * One utterance as 16 kHz audio, or null if nothing was said or it was cancelled.
-   * `silenceMs` is how long a pause ends it.
+   * `silenceMs` is how long a pause ends it; `maxMs` is the longest it can be.
    */
-  capture(signal?: AbortSignal, silenceMs?: number): Promise<Float32Array | null>;
+  capture(signal?: AbortSignal, silenceMs?: number, maxMs?: number): Promise<Float32Array | null>;
   close(): void;
 };
 
@@ -22,9 +22,11 @@ export async function openMic(): Promise<Mic> {
   node.connect(ctx.destination); // silent, but keeps the node processing
 
   return {
-    capture: (signal, silenceMs) =>
+    capture: (signal, silenceMs, maxMs) =>
       new Promise((resolve) => {
-        const endpointer = new Endpointer({ sampleRate: ctx.sampleRate, ...(silenceMs ? { silenceMs } : {}) });
+        const endpointer = new Endpointer({
+          sampleRate: ctx.sampleRate, ...(silenceMs ? { silenceMs } : {}), ...(maxMs ? { maxMs } : {}),
+        });
         const finish = (audio: Float32Array | null) => {
           node.port.onmessage = null;
           signal?.removeEventListener('abort', cancel);

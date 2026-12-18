@@ -1,10 +1,10 @@
 /** Measures speed and accuracy of on-device speech recognition on this phone. */
 import { useRef, useState } from 'react';
 import { audioContext, earcon } from '../audio/context';
-import { parseDate, parseDigits, parseName, parseYesNo, parseCommand } from '../interview/normalise';
+import { parseDate, parseDigits, parseName, parseSpelling, parseYesNo, parseCommand } from '../interview/normalise';
 import { loadTranscriber, type Transcriber } from '../stt/client';
 import { openMic, type Mic } from '../stt/mic';
-import { MODELS, PAUSE_MS } from './config';
+import { MAX_SPELL_MS, MODELS, PAUSE_MS } from './config';
 import { cacheForOffline } from './setup';
 
 type Item = { show: string; want: string; parse: (heard: string) => string | null };
@@ -21,6 +21,11 @@ const ITEMS: Item[] = [
   { show: 'skip', want: 'skip', parse: parseCommand },
   { show: '5 March 1952', want: '05/03/1952', parse: (t) => parseDate(t) },
   { show: 'Shanta Devi', want: 'Shanta Devi', parse: parseName },
+  {
+    show: 'N for Nagpur, A for apple, V for van, E for elephant, E for elephant, N for Nagpur',
+    want: 'Naveen',
+    parse: (t) => parseSpelling(t),
+  },
 ];
 
 type Row = { show: string; heard: string; ok: boolean; ms: number; seconds: number };
@@ -59,8 +64,9 @@ export function SpeechTest() {
     setBusy(true);
     await earcon('listen');
     setStatus('Speak now…');
-    const expect = /^[\d ]+$/.test(item!.show) ? 'digits' : /^(yes|skip)$/.test(item!.show) ? 'yesno' : 'text';
-    const audio = await mic.capture(undefined, PAUSE_MS[expect]);
+    const spelled = item!.show.includes(' for ');
+    const expect = spelled ? 'spell' : /^[\d ]+$/.test(item!.show) ? 'digits' : /^(yes|skip)$/.test(item!.show) ? 'yesno' : 'text';
+    const audio = await mic.capture(undefined, PAUSE_MS[expect], spelled ? MAX_SPELL_MS : undefined);
     if (!audio) setStatus('Nothing heard. Try again.');
     else {
       setStatus('Recognising…');

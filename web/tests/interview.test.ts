@@ -96,7 +96,11 @@ describe('refusals and recovery', () => {
   });
 
   it('asks again when the value is read back wrong', async () => {
-    const r = await run(only('name'), ['Santa Davy', 'no', 'Shanta Devi', 'yes']);
+    const r = await run(only('name'), [
+      'Santa Davy', 'no',
+      'S for sun, H for house, A for apple, N for Nagpur, T for tiger, A for apple.',
+      'D for dog, E for elephant, V for van, I for India', 'yes',
+    ]);
     expect(r.values).toEqual({ name: 'Shanta Devi' });
   });
 

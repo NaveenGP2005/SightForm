@@ -82,6 +82,33 @@ test('the speech test screen recognises and scores a line', async ({ page }) => 
   await expect(page.getByText('multi-thread on')).toBeVisible();
 });
 
+test('a name that was heard wrong is spelled with words', async ({ page }) => {
+  await recordSpeech(page);
+  await fakeMicrophone(page);
+  await page.goto(server.url);
+  await page.getByRole('button', { name: 'Try the sample form with voice' }).click();
+  const listening = page.locator('p.status', { hasText: 'Listening' });
+  await expect(listening).toBeVisible({ timeout: 120_000 });
+
+  /** Waits for a question, checks it, and answers with a recording. */
+  let turn = 0;
+  const answer = async (question: RegExp, clip: string) => {
+    await expect(page.locator(`main:not([data-turn="${turn}"]) p.status`, { hasText: 'Listening' })).toBeVisible();
+    turn = Number(await page.locator('main').getAttribute('data-turn'));
+    await expect(page.locator('.prompt')).toContainText(question);
+    await page.waitForTimeout(250);
+    await page.evaluate((b) => (window as unknown as { __play(b: string): Promise<void> }).__play(b),
+      readFileSync(`${AUDIO}${clip}.wav`).toString('base64'));
+  };
+
+  await answer(/full name/, 'name');
+  await answer(/Spelled .*Is that right/, 'no');
+  await answer(/Spell your first name/, 'spellfirst');
+  await answer(/spell your surname/, 'spelllast');
+  await answer(/Naveen Patil\. Spelled N, A, V, E, E, N, then P, A, T, I, L/, 'yes');
+  await expect(page.locator(`main:not([data-turn="${turn}"]) .prompt`)).not.toContainText(/name/i);
+});
+
 test('fills the sample form by voice with the network off', async ({ page, context }) => {
   await recordSpeech(page);
   await fakeMicrophone(page);

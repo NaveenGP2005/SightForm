@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  parseCommand, parseDate, parseDigits, parseEmail, parseName, parseYesNo, speakableDate, speakableDigits, verhoeffValid,
+  parseCommand, parseDate, parseDigits, parseEmail, parseName, parseSpelling, parseYesNo, spellOut, speakableDate, speakableDigits, verhoeffValid,
 } from '../src/interview/normalise';
 import { DEMO_AADHAAR } from './helpers';
 
@@ -71,6 +71,28 @@ describe('text', () => {
     expect(parseEmail('shanta dot devi at example dot com')).toBe('shanta.devi@example.com');
     expect(parseEmail('I do not have one')).toBeNull();
   });
+});
+
+describe('spelled names', () => {
+  // The first six are what whisper-base.en really returned for synthetic Indian voices.
+  it.each([
+    ['n for nadpur, a for apple, v for van, e for elephant, e for elephant, n for nadpur.', 'Naveen'],
+    ['n for nabo, a for apple, we for van, e for elephant, e for elephant, n for nabo.', 'Naveen'],
+    ['L4 Lion, a 4 App L, K4 King, S4 Sun, H4 House, M4 Mango, I4 India.', 'Lakshmi'],
+    ['B for parrot, R for rat, A for apple, D for tiger, H for house, A for apple, M for mango, E for elephant, S for sun, H for house', 'Prathamesh'],
+    ['V4 van, E4 elephant, N4 nagpur, K4 king, A4 apple, T4 tiger, E4 elephant, S4 sun, H4 house.', 'Venkatesh'],
+    ['S for Sun, U for Umbrella, N for Nagpur, I for India, T for Tiger, A for Appelle.', 'Sunita'],
+    ['N as in Nagpur, A as in apple', 'Na'],
+    ['D for dog, double E for elephant, P for parrot', 'Deep'],
+    ['N, A, V, double E, N', 'Naveen'],
+    ['S-H-A-N-T-A.', 'Shanta'],
+  ])('%s', (heard, name) => expect(parseSpelling(heard)).toBe(name));
+
+  it('does not invent a name from ordinary speech', () => {
+    for (const heard of ['Naveen', 'now in', 'thank you for calling', 'S', '']) expect(parseSpelling(heard), heard).toBeNull();
+  });
+  it('allows a one-letter surname', () => expect(parseSpelling('K for king', 1)).toBe('K'));
+  it('spells a name out for the read-back', () => expect(spellOut('Shanta Devi')).toBe('S, H, A, N, T, A, then D, E, V, I'));
 });
 
 describe('Aadhaar checksum', () => {

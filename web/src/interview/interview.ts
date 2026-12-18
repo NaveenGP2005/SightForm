@@ -1,13 +1,13 @@
 import type { Blueprint, Clause, Field } from '../types';
 import type { Action, Decision, DenyReason, PolicyCheck } from '../policy/types';
 import {
-  parseCommand, parseDate, parseDigits, parseEmail, parseFreeText, parseName, parseYesNo,
-  speakableDate, speakableDigits, verhoeffValid,
+  parseCommand, parseDate, parseDigits, parseEmail, parseFreeText, parseName, parseSpelling, parseYesNo,
+  speakableDate, speakableDigits, spellOut, verhoeffValid,
 } from './normalise';
 import { S } from './strings';
 
 export type Heard = { text: string; source: 'voice' | 'typed' };
-export type Expect = 'yesno' | 'digits' | 'text' | 'date';
+export type Expect = 'yesno' | 'digits' | 'text' | 'date' | 'spell';
 
 export interface InterviewIO {
   /** Speaks and shows the text. Resolves when speech has finished. */
@@ -40,7 +40,7 @@ const MAX_TRIES = 3;
 
 class Stopped extends Error {}
 
-type Reply = { kind: 'answer'; text: string } | { kind: 'skip' } | { kind: 'repeat' } | { kind: 'silence' };
+type Reply = { kind: 'answer'; text: string; source: Heard['source'] } | { kind: 'skip' } | { kind: 'repeat' } | { kind: 'silence' };
 
 export async function runInterview(
   blueprint: Blueprint,
@@ -55,19 +55,19 @@ export async function runInterview(
     blueprint.clauses.find((c) => c.trap && c.linkedFieldIds.includes(field.id));
 
   const listen = async (expect: Expect): Promise<Reply> => {
-    const { text } = await io.listen(expect);
+    const { text, source } = await io.listen(expect);
     if (!text.trim()) return { kind: 'silence' };
     const command = parseCommand(text);
     if (command === 'stop') throw new Stopped();
     if (command) return { kind: command };
-    return { kind: 'answer', text };
+    return { kind: 'answer', text, source };
   };
 
   /** Ask until there is an answer. `repeat` re-asks without using up a try. */
   const ask = async <T>(
     prompt: string,
     expect: Expect,
-    parse: (text: string) => T | null,
+    parse: (text: string, source: Heard['source']) => T | null,
     invalid: string,
   ): Promise<T | 'skip' | 'gaveUp'> => {
     let tries = 0;
@@ -79,7 +79,7 @@ export async function runInterview(
       if (reply.kind === 'repeat') { say = prompt; continue; }
       tries++;
       if (reply.kind === 'silence') { say = `${S.notHeard} ${prompt}`; continue; }
-      const value = parse(reply.text);
+      const value = parse(reply.text, reply.source);
       if (value !== null) return value;
       say = invalid;
     }
@@ -199,15 +199,37 @@ export async function runInterview(
     return text === 'skip' || text === 'gaveUp' ? text : { stored: text, spoken: text };
   };
 
+  /** A name that wasn't recognised is spelled: first name, then surname. */
+  const askSpelledName = async (): Promise<Value | 'skip' | 'gaveUp'> => {
+    const part = (prompt: string, atLeast: number) =>
+      ask(prompt, 'spell', (t, source) => (source === 'typed' ? parseName(t) : parseSpelling(t, atLeast)), S.spell.invalid);
+    const first = await part(S.spell.first, 2);
+    if (first === 'skip' || first === 'gaveUp') return first;
+    // Someone typing may give the whole name at once.
+    const last = first.includes(' ') ? 'skip' : await part(S.spell.last, 1);
+    const name = last === 'skip' || last === 'gaveUp' ? first : `${first} ${last}`;
+    return { stored: name, spoken: name };
+  };
+
   const fillValue = async (field: Field) => {
+    const isName = field.piiCategory === 'name';
+    let spelling = false;
     // Up to three rounds of "say it, hear it back, confirm it".
     for (let round = 0; round < MAX_TRIES; round++) {
-      const value = await askValue(field);
+      const value = spelling ? await askSpelledName() : await askValue(field);
+      if (value === 'gaveUp' && isName && !spelling) { spelling = true; continue; }
       if (value === 'skip' || value === 'gaveUp') return skip(field);
 
-      const answer = await askYesNo(S.confirm(field.labelEn, value.spoken));
+      // Names are read back letter by letter too: a near miss sounds almost right.
+      const answer = await askYesNo(
+        isName ? S.confirmName(field.labelEn, value.spoken, spellOut(value.stored)) : S.confirm(field.labelEn, value.spoken),
+      );
       if (answer === 'skip' || answer === 'gaveUp') return skip(field);
-      if (answer === 'no') { await io.say(S.again); continue; }
+      if (answer === 'no') {
+        if (isName) spelling = true;
+        else await io.say(S.again);
+        continue;
+      }
 
       const decision = check(field, 'fill', true, false);
       record(field, 'fill', decision);

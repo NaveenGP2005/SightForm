@@ -37,6 +37,8 @@ adb reverse tcp:4173 tcp:4173
 
 Then open `http://localhost:4173` in Chrome on the phone. `http://localhost:4173/?speechtest` measures speech recognition speed and accuracy.
 
+Every name is read back letter by letter. If it was heard wrong, say "no" and spell it with words, like "N for Nagpur, A for apple". Speech recognition often gets Indian names wrong from the sound alone, and gets spelled words far more reliably.
+
 ## Scan a paper form
 
 Print [samples/life-certificate.pdf](samples/life-certificate.pdf), put it on a dark cloth and tap **Scan my paper form**. Beeps and short directions guide the phone (headphones make the direction of the beeps clearer), the picture is taken by itself, and a page that already has writing on it is refused.

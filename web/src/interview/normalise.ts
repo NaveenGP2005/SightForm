@@ -215,6 +215,27 @@ export function parseName(text: string): string | null {
   return value.replace(/(^|\s)(\p{Ll})/gu, (_, s: string, c: string) => s + c.toUpperCase());
 }
 
+/**
+ * A name spelled aloud. "N for Nagpur" is taken from the word, which speech
+ * recognition hears far more reliably than a lone letter.
+ */
+export function parseSpelling(text: string, atLeast = 2): string | null {
+  const said = clean(text);
+  const byWord = [...said.matchAll(/(double\s+)?(?:\b[a-z]\b[\s-]*)?(?:\bfor\b|4|\bas in\b)\s*([a-z])[a-z-]*/gi)];
+  let letters = byWord.map((m) => (m[1] ? m[2]! + m[2]! : m[2]!)).join('');
+  if (!letters) {
+    // Bare letters: "N A V E E N" or "N-A-V, double E, N".
+    const parts = said.replace(/\bdouble\s+([a-z])\b/gi, '$1 $1').split(/[\s,.-]+/).filter(Boolean);
+    if (parts.every((p) => /^[a-z]$/i.test(p))) letters = parts.join('');
+  }
+  if (letters.length < atLeast) return null;
+  return letters[0]!.toUpperCase() + letters.slice(1).toLowerCase();
+}
+
+/** For reading a name back letter by letter: "S, H, A, then D, E". */
+export const spellOut = (name: string) =>
+  name.split(/\s+/).map((word) => word.toUpperCase().match(/\p{L}\p{M}*/gu)?.join(', ') ?? '').join(', then ');
+
 export function parseFreeText(text: string): string | null {
   const value = clean(text).replace(/^(my address is|i live at)\s+/i, '');
   return value.length >= 2 ? value : null;
