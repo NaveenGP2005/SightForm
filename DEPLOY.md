@@ -4,6 +4,29 @@ For the teammate who owns the AWS account. Region: **ap-south-1**. Expected cost
 
 Nothing here has been run against a real account yet. The code and template are written and checked locally; expect to fix small things on the first run, and tell the team what they were.
 
+## Start here
+
+Read [README.md](README.md) for what the app does, then [PLAN.md](PLAN.md). Where this file differs from `PLAN.md` or `CLAUDE.md` about AWS, **this file is current**: deployment is SAM (not CDK), and hosting is CloudFront with S3 (not Amplify), so the app and `/api` share one address.
+
+| Your task | By (IST) |
+|---|---|
+| Section 0: budget alert, sign-in, access checks | As soon as you can |
+| Section 1: real services from a laptop; every box in the right place | Sat 19 Dec, 5 PM |
+| Sections 2 and 3: live link, checked on a phone | Sat 19 Dec, 10 PM |
+| Feature freeze | Sun 20 Dec, 12 PM |
+
+Hand back to the team:
+
+- The live URL.
+- The table from `npm run score`, for the README and [docs/WRITEUP.md](docs/WRITEUP.md).
+- A screen recording for the video: the blank form going to AWS, Textract's boxes and Nova's questions ([PLAN.md](PLAN.md) §8).
+- Anything you had to change, as commits.
+
+Two things to know:
+
+- If Bedrock is still blocked at **Sat 12 PM**, tell the team at once. `PLAN.md` §6 names a fallback (Strands Agents with a small model on a laptop), and **it has not been built**.
+- The repo is public. Commit under your own name, without AI trailers, and never commit keys.
+
 ## 0. Before anything (do this first: it can take days to fix)
 
 - Set an AWS Budget alert at $20.
@@ -46,7 +69,7 @@ cd ../infra
 sam deploy --profile sightform --region ap-south-1 --stack-name sightform --resolve-s3 --capabilities CAPABILITY_IAM
 ```
 
-The outputs give `Url`, `SiteBucketName` and `DistributionId`. Upload the app (from `infra/`):
+The outputs give `Url`, `SiteBucketName` and `DistributionId`. Upload the app (from `infra/`, in a bash shell; on Windows use Git Bash):
 
 ```bash
 BUCKET=<SiteBucketName>
