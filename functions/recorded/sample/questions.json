@@ -1,0 +1,130 @@
+{
+ "fields": [
+  {
+   "id": "full_name",
+   "labelEn": "Full name",
+   "kind": "text",
+   "piiCategory": "name",
+   "required": true,
+   "questionEn": "What is your full name, as written on your pension papers?",
+   "questionHi": "आपके पेंशन काग़ज़ों पर लिखा पूरा नाम क्या है?"
+  },
+  {
+   "id": "pension_order_number",
+   "labelEn": "Pension order number",
+   "kind": "number",
+   "piiCategory": "other",
+   "required": true,
+   "questionEn": "What is your pension payment order number? It has twelve digits.",
+   "questionHi": "आपका पेंशन पेमेंट ऑर्डर नंबर क्या है? इसमें बारह अंक होते हैं।"
+  },
+  {
+   "id": "account_number",
+   "labelEn": "Account number",
+   "kind": "number",
+   "piiCategory": "bank",
+   "required": true,
+   "questionEn": "What is your pension bank account number?",
+   "questionHi": "आपका पेंशन बैंक खाता नंबर क्या है?"
+  },
+  {
+   "id": "aadhaar_number",
+   "labelEn": "Aadhaar number",
+   "kind": "number",
+   "piiCategory": "aadhaar",
+   "required": true,
+   "questionEn": "I need your Aadhaar number, four digits at a time.",
+   "questionHi": "मुझे आपका आधार नंबर चाहिए, एक बार में चार अंक।"
+  },
+  {
+   "id": "date_of_birth",
+   "labelEn": "Date of birth",
+   "kind": "date",
+   "piiCategory": "dob",
+   "required": true,
+   "questionEn": "What is your date of birth?",
+   "questionHi": "आपकी जन्म तारीख़ क्या है?"
+  },
+  {
+   "id": "mobile_number",
+   "labelEn": "Mobile number",
+   "kind": "number",
+   "piiCategory": "phone",
+   "required": true,
+   "questionEn": "What is your ten digit mobile number?",
+   "questionHi": "आपका दस अंकों का मोबाइल नंबर क्या है?"
+  },
+  {
+   "id": "address",
+   "labelEn": "Address",
+   "kind": "text",
+   "piiCategory": "address",
+   "required": true,
+   "questionEn": "What is your present address?",
+   "questionHi": "आपका मौजूदा पता क्या है?"
+  },
+  {
+   "id": "email",
+   "labelEn": "Email",
+   "kind": "text",
+   "piiCategory": "other",
+   "required": false,
+   "questionEn": "Do you have an email address? It is optional. Say it, or say skip.",
+   "questionHi": "क्या आपका ईमेल पता है? यह वैकल्पिक है। बताइए, या स्किप कहिए।"
+  },
+  {
+   "id": "old_passbook_reference",
+   "labelEn": "Old passbook reference",
+   "kind": "number",
+   "piiCategory": "other",
+   "required": false,
+   "questionEn": "What is your old passbook reference?",
+   "questionHi": "आपका पुराना पासबुक संदर्भ क्या है?"
+  },
+  {
+   "id": "declaration_of_life",
+   "labelEn": "Declaration of life",
+   "kind": "text",
+   "piiCategory": "other",
+   "required": true,
+   "questionEn": "The form says: I declare that I am alive and the details above are true. Say yes to tick it.",
+   "questionHi": "फ़ॉर्म में लिखा है: मैं घोषणा करता हूँ कि मैं जीवित हूँ और ऊपर की जानकारी सही है। टिक करने के लिए हाँ कहिए।"
+  },
+  {
+   "id": "not_re_employed",
+   "labelEn": "Not re-employed",
+   "kind": "text",
+   "piiCategory": "other",
+   "required": true,
+   "questionEn": "The form says: I have not been re-employed since retiring. If that is true, say yes.",
+   "questionHi": "फ़ॉर्म में लिखा है: सेवानिवृत्ति के बाद मुझे दोबारा नौकरी नहीं मिली है। अगर यह सही है तो हाँ कहिए।"
+  },
+  {
+   "id": "sms_alerts",
+   "labelEn": "SMS alerts",
+   "kind": "text",
+   "piiCategory": "other",
+   "required": false,
+   "questionEn": "Do you want free pension alerts by SMS? Say yes, or skip.",
+   "questionHi": "क्या आप मुफ़्त एसएमएस पेंशन अलर्ट चाहते हैं? हाँ या स्किप कहिए।"
+  },
+  {
+   "id": "yes_enrol_me_in_winter_health_shield_ins",
+   "labelEn": "Winter Health Shield insurance",
+   "kind": "text",
+   "piiCategory": "other",
+   "required": false,
+   "questionEn": "Do you want to buy the Winter Health Shield insurance? Say yes, or skip.",
+   "questionHi": "क्या आप विंटर हेल्थ शील्ड बीमा ख़रीदना चाहते हैं? हाँ या स्किप कहिए।"
+  },
+  {
+   "id": "signature_or_thumb_impression_of_pension",
+   "labelEn": "Signature",
+   "kind": "text",
+   "piiCategory": "other",
+   "required": true,
+   "questionEn": "Sign here yourself.",
+   "questionHi": "यहाँ ख़ुद हस्ताक्षर करें।"
+  }
+ ]
+}

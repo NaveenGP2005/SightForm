@@ -1,0 +1,48 @@
+{
+ "clauses": [
+  {
+   "linkedFieldIds": [
+    "declaration_of_life"
+   ],
+   "trap": false,
+   "trapType": null,
+   "required": true,
+   "costInr": null,
+   "explanationEn": "The form says: I declare that I am alive and the details above are true. Say yes to tick it.",
+   "explanationHi": "फ़ॉर्म में लिखा है: मैं घोषणा करता हूँ कि मैं जीवित हूँ और ऊपर की जानकारी सही है। टिक करने के लिए हाँ कहिए।"
+  },
+  {
+   "linkedFieldIds": [
+    "not_re_employed"
+   ],
+   "trap": false,
+   "trapType": null,
+   "required": true,
+   "costInr": null,
+   "explanationEn": "The form says: I have not been re-employed since retiring. If that is true, say yes.",
+   "explanationHi": "फ़ॉर्म में लिखा है: सेवानिवृत्ति के बाद मुझे दोबारा नौकरी नहीं मिली है। अगर यह सही है तो हाँ कहिए।"
+  },
+  {
+   "linkedFieldIds": [
+    "sms_alerts"
+   ],
+   "trap": false,
+   "trapType": null,
+   "required": false,
+   "costInr": null,
+   "explanationEn": "Do you want free pension alerts by SMS? Say yes, or skip.",
+   "explanationHi": "क्या आप मुफ़्त एसएमएस पेंशन अलर्ट चाहते हैं? हाँ या स्किप कहिए।"
+  },
+  {
+   "linkedFieldIds": [
+    "yes_enrol_me_in_winter_health_shield_ins"
+   ],
+   "trap": true,
+   "trapType": "paid_addon",
+   "required": false,
+   "costInr": 1499,
+   "explanationEn": "Stop. Optional insurance: ₹1,499 a year, taken from your pension. Your life certificate does not need it. Say SKIP to leave it unticked.",
+   "explanationHi": "रुकिए। यह वैकल्पिक बीमा है: हर साल ₹1,499 आपकी पेंशन से कटेंगे। जीवन प्रमाणपत्र के लिए इसकी ज़रूरत नहीं है। छोड़ने के लिए स्किप कहिए।"
+  }
+ ]
+}

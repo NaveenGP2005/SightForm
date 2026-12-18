@@ -1,0 +1,3107 @@
+{
+ "Note": "Built from the sample layout, not recorded from AWS",
+ "Blocks": [
+  {
+   "Id": "b1",
+   "BlockType": "WORD",
+   "Text": "Life",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06,
+     "Top": 0.09,
+     "Width": 0.8,
+     "Height": 0.025
+    }
+   }
+  },
+  {
+   "Id": "b2",
+   "BlockType": "WORD",
+   "Text": "Certificate",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06,
+     "Top": 0.09,
+     "Width": 0.8,
+     "Height": 0.025
+    }
+   }
+  },
+  {
+   "Id": "b3",
+   "BlockType": "WORD",
+   "Text": "and",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06,
+     "Top": 0.09,
+     "Width": 0.8,
+     "Height": 0.025
+    }
+   }
+  },
+  {
+   "Id": "b4",
+   "BlockType": "WORD",
+   "Text": "Pension",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06,
+     "Top": 0.09,
+     "Width": 0.8,
+     "Height": 0.025
+    }
+   }
+  },
+  {
+   "Id": "b5",
+   "BlockType": "WORD",
+   "Text": "Resumption",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06,
+     "Top": 0.09,
+     "Width": 0.8,
+     "Height": 0.025
+    }
+   }
+  },
+  {
+   "Id": "b6",
+   "BlockType": "WORD",
+   "Text": "Request",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06,
+     "Top": 0.09,
+     "Width": 0.8,
+     "Height": 0.025
+    }
+   }
+  },
+  {
+   "Id": "b7",
+   "BlockType": "LINE",
+   "Text": "Life Certificate and Pension Resumption Request",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06,
+     "Top": 0.09,
+     "Width": 0.8,
+     "Height": 0.025
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b1",
+      "b2",
+      "b3",
+      "b4",
+      "b5",
+      "b6"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b8",
+   "BlockType": "LAYOUT_TITLE",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06,
+     "Top": 0.09,
+     "Width": 0.8,
+     "Height": 0.025
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b7"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b9",
+   "BlockType": "WORD",
+   "Text": "Full",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.16866,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b10",
+   "BlockType": "WORD",
+   "Text": "name",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.16866,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b11",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.16866,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b12",
+   "BlockType": "LINE",
+   "Text": "Full name *",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.16866,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b9",
+      "b10",
+      "b11"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b13",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "VALUE"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.37485,
+     "Top": 0.15904,
+     "Width": 0.56469,
+     "Height": 0.03591
+    }
+   }
+  },
+  {
+   "Id": "b14",
+   "BlockType": "WORD",
+   "Text": "Full",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.16866,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b15",
+   "BlockType": "WORD",
+   "Text": "name",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.16866,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b16",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.16866,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b17",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "KEY"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.16866,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "VALUE",
+     "Ids": [
+      "b13"
+     ]
+    },
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b14",
+      "b15",
+      "b16"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b18",
+   "BlockType": "WORD",
+   "Text": "Pension",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.21398,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b19",
+   "BlockType": "WORD",
+   "Text": "order",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.21398,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b20",
+   "BlockType": "WORD",
+   "Text": "number",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.21398,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b21",
+   "BlockType": "WORD",
+   "Text": "(12",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.21398,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b22",
+   "BlockType": "WORD",
+   "Text": "digits)",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.21398,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b23",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.21398,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b24",
+   "BlockType": "LINE",
+   "Text": "Pension order number (12 digits) *",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.21398,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b18",
+      "b19",
+      "b20",
+      "b21",
+      "b22",
+      "b23"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b25",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "VALUE"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.37485,
+     "Top": 0.20436,
+     "Width": 0.56469,
+     "Height": 0.03591
+    }
+   }
+  },
+  {
+   "Id": "b26",
+   "BlockType": "WORD",
+   "Text": "Pension",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.21398,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b27",
+   "BlockType": "WORD",
+   "Text": "order",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.21398,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b28",
+   "BlockType": "WORD",
+   "Text": "number",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.21398,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b29",
+   "BlockType": "WORD",
+   "Text": "(12",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.21398,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b30",
+   "BlockType": "WORD",
+   "Text": "digits)",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.21398,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b31",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.21398,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b32",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "KEY"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.21398,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "VALUE",
+     "Ids": [
+      "b25"
+     ]
+    },
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b26",
+      "b27",
+      "b28",
+      "b29",
+      "b30",
+      "b31"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b33",
+   "BlockType": "WORD",
+   "Text": "Account",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.2593,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b34",
+   "BlockType": "WORD",
+   "Text": "number",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.2593,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b35",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.2593,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b36",
+   "BlockType": "LINE",
+   "Text": "Account number *",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.2593,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b33",
+      "b34",
+      "b35"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b37",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "VALUE"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.37485,
+     "Top": 0.24968,
+     "Width": 0.56469,
+     "Height": 0.03591
+    }
+   }
+  },
+  {
+   "Id": "b38",
+   "BlockType": "WORD",
+   "Text": "Account",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.2593,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b39",
+   "BlockType": "WORD",
+   "Text": "number",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.2593,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b40",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.2593,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b41",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "KEY"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.2593,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "VALUE",
+     "Ids": [
+      "b37"
+     ]
+    },
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b38",
+      "b39",
+      "b40"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b42",
+   "BlockType": "WORD",
+   "Text": "Aadhaar",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.30462,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b43",
+   "BlockType": "WORD",
+   "Text": "number",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.30462,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b44",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.30462,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b45",
+   "BlockType": "LINE",
+   "Text": "Aadhaar number *",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.30462,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b42",
+      "b43",
+      "b44"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b46",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "VALUE"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.37485,
+     "Top": 0.295,
+     "Width": 0.56469,
+     "Height": 0.03591
+    }
+   }
+  },
+  {
+   "Id": "b47",
+   "BlockType": "WORD",
+   "Text": "Aadhaar",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.30462,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b48",
+   "BlockType": "WORD",
+   "Text": "number",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.30462,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b49",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.30462,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b50",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "KEY"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.30462,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "VALUE",
+     "Ids": [
+      "b46"
+     ]
+    },
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b47",
+      "b48",
+      "b49"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b51",
+   "BlockType": "WORD",
+   "Text": "Date",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.34994,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b52",
+   "BlockType": "WORD",
+   "Text": "of",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.34994,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b53",
+   "BlockType": "WORD",
+   "Text": "birth",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.34994,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b54",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.34994,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b55",
+   "BlockType": "LINE",
+   "Text": "Date of birth *",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.34994,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b51",
+      "b52",
+      "b53",
+      "b54"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b56",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "VALUE"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.37485,
+     "Top": 0.34032,
+     "Width": 0.56469,
+     "Height": 0.03591
+    }
+   }
+  },
+  {
+   "Id": "b57",
+   "BlockType": "WORD",
+   "Text": "Date",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.34994,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b58",
+   "BlockType": "WORD",
+   "Text": "of",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.34994,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b59",
+   "BlockType": "WORD",
+   "Text": "birth",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.34994,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b60",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.34994,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b61",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "KEY"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.34994,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "VALUE",
+     "Ids": [
+      "b56"
+     ]
+    },
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b57",
+      "b58",
+      "b59",
+      "b60"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b62",
+   "BlockType": "WORD",
+   "Text": "Mobile",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.39525,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b63",
+   "BlockType": "WORD",
+   "Text": "number",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.39525,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b64",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.39525,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b65",
+   "BlockType": "LINE",
+   "Text": "Mobile number *",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.39525,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b62",
+      "b63",
+      "b64"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b66",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "VALUE"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.37485,
+     "Top": 0.38563,
+     "Width": 0.56469,
+     "Height": 0.03591
+    }
+   }
+  },
+  {
+   "Id": "b67",
+   "BlockType": "WORD",
+   "Text": "Mobile",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.39525,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b68",
+   "BlockType": "WORD",
+   "Text": "number",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.39525,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b69",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.39525,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b70",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "KEY"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.39525,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "VALUE",
+     "Ids": [
+      "b66"
+     ]
+    },
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b67",
+      "b68",
+      "b69"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b71",
+   "BlockType": "WORD",
+   "Text": "Address",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.44998,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b72",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.44998,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b73",
+   "BlockType": "LINE",
+   "Text": "Address *",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.44998,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b71",
+      "b72"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b74",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "VALUE"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.37485,
+     "Top": 0.43095,
+     "Width": 0.56469,
+     "Height": 0.05472
+    }
+   }
+  },
+  {
+   "Id": "b75",
+   "BlockType": "WORD",
+   "Text": "Address",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.44998,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b76",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.44998,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b77",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "KEY"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.44998,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "VALUE",
+     "Ids": [
+      "b74"
+     ]
+    },
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b75",
+      "b76"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b78",
+   "BlockType": "WORD",
+   "Text": "Email",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.5047,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b79",
+   "BlockType": "WORD",
+   "Text": "(optional)",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.5047,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b80",
+   "BlockType": "LINE",
+   "Text": "Email (optional)",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.5047,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b78",
+      "b79"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b81",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "VALUE"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.37485,
+     "Top": 0.49508,
+     "Width": 0.56469,
+     "Height": 0.03591
+    }
+   }
+  },
+  {
+   "Id": "b82",
+   "BlockType": "WORD",
+   "Text": "Email",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.5047,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b83",
+   "BlockType": "WORD",
+   "Text": "(optional)",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.5047,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b84",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "KEY"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.5047,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "VALUE",
+     "Ids": [
+      "b81"
+     ]
+    },
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b82",
+      "b83"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b85",
+   "BlockType": "WORD",
+   "Text": "Old",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.55002,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b86",
+   "BlockType": "WORD",
+   "Text": "passbook",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.55002,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b87",
+   "BlockType": "WORD",
+   "Text": "reference",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.55002,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b88",
+   "BlockType": "LINE",
+   "Text": "Old passbook reference",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.55002,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b85",
+      "b86",
+      "b87"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b89",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "VALUE"
+   ],
+   "Confidence": 62,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.37485,
+     "Top": 0.5404,
+     "Width": 0.56469,
+     "Height": 0.03591
+    }
+   }
+  },
+  {
+   "Id": "b90",
+   "BlockType": "WORD",
+   "Text": "Old",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.55002,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b91",
+   "BlockType": "WORD",
+   "Text": "passbook",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.55002,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b92",
+   "BlockType": "WORD",
+   "Text": "reference",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.55002,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   }
+  },
+  {
+   "Id": "b93",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "KEY"
+   ],
+   "Confidence": 62,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.55002,
+     "Width": 0.31439,
+     "Height": 0.01667
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "VALUE",
+     "Ids": [
+      "b89"
+     ]
+    },
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b90",
+      "b91",
+      "b92"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b94",
+   "BlockType": "WORD",
+   "Text": "Declaration",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.61693,
+     "Width": 0.56461,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b95",
+   "BlockType": "WORD",
+   "Text": "of",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.61693,
+     "Width": 0.56461,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b96",
+   "BlockType": "WORD",
+   "Text": "life",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.61693,
+     "Width": 0.56461,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b97",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.61693,
+     "Width": 0.56461,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b98",
+   "BlockType": "LINE",
+   "Text": "Declaration of life *",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.61693,
+     "Width": 0.56461,
+     "Height": 0.02172
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b94",
+      "b95",
+      "b96",
+      "b97"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b99",
+   "BlockType": "SELECTION_ELEMENT",
+   "SelectionStatus": "NOT_SELECTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.61693,
+     "Width": 0.03507,
+     "Height": 0.0248
+    }
+   }
+  },
+  {
+   "Id": "b100",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "VALUE"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.61693,
+     "Width": 0.03507,
+     "Height": 0.0248
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b99"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b101",
+   "BlockType": "WORD",
+   "Text": "Declaration",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.61693,
+     "Width": 0.56461,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b102",
+   "BlockType": "WORD",
+   "Text": "of",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.61693,
+     "Width": 0.56461,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b103",
+   "BlockType": "WORD",
+   "Text": "life",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.61693,
+     "Width": 0.56461,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b104",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.61693,
+     "Width": 0.56461,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b105",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "KEY"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.61693,
+     "Width": 0.56461,
+     "Height": 0.02172
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "VALUE",
+     "Ids": [
+      "b100"
+     ]
+    },
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b101",
+      "b102",
+      "b103",
+      "b104"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b106",
+   "BlockType": "WORD",
+   "Text": "Not",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.6537,
+     "Width": 0.40758,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b107",
+   "BlockType": "WORD",
+   "Text": "re-employed",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.6537,
+     "Width": 0.40758,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b108",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.6537,
+     "Width": 0.40758,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b109",
+   "BlockType": "LINE",
+   "Text": "Not re-employed *",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.6537,
+     "Width": 0.40758,
+     "Height": 0.02172
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b106",
+      "b107",
+      "b108"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b110",
+   "BlockType": "SELECTION_ELEMENT",
+   "SelectionStatus": "NOT_SELECTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.6537,
+     "Width": 0.03507,
+     "Height": 0.0248
+    }
+   }
+  },
+  {
+   "Id": "b111",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "VALUE"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.6537,
+     "Width": 0.03507,
+     "Height": 0.0248
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b110"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b112",
+   "BlockType": "WORD",
+   "Text": "Not",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.6537,
+     "Width": 0.40758,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b113",
+   "BlockType": "WORD",
+   "Text": "re-employed",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.6537,
+     "Width": 0.40758,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b114",
+   "BlockType": "WORD",
+   "Text": "*",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.6537,
+     "Width": 0.40758,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b115",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "KEY"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.6537,
+     "Width": 0.40758,
+     "Height": 0.02172
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "VALUE",
+     "Ids": [
+      "b111"
+     ]
+    },
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b112",
+      "b113",
+      "b114"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b116",
+   "BlockType": "WORD",
+   "Text": "SMS",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.69047,
+     "Width": 0.41078,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b117",
+   "BlockType": "WORD",
+   "Text": "alerts",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.69047,
+     "Width": 0.41078,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b118",
+   "BlockType": "LINE",
+   "Text": "SMS alerts",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.69047,
+     "Width": 0.41078,
+     "Height": 0.02172
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b116",
+      "b117"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b119",
+   "BlockType": "SELECTION_ELEMENT",
+   "SelectionStatus": "NOT_SELECTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.69047,
+     "Width": 0.03507,
+     "Height": 0.0248
+    }
+   }
+  },
+  {
+   "Id": "b120",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "VALUE"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.69047,
+     "Width": 0.03507,
+     "Height": 0.0248
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b119"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b121",
+   "BlockType": "WORD",
+   "Text": "SMS",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.69047,
+     "Width": 0.41078,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b122",
+   "BlockType": "WORD",
+   "Text": "alerts",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.69047,
+     "Width": 0.41078,
+     "Height": 0.02172
+    }
+   }
+  },
+  {
+   "Id": "b123",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "KEY"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.69047,
+     "Width": 0.41078,
+     "Height": 0.02172
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "VALUE",
+     "Ids": [
+      "b120"
+     ]
+    },
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b121",
+      "b122"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b124",
+   "BlockType": "WORD",
+   "Text": "Yes,",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b125",
+   "BlockType": "WORD",
+   "Text": "enrol",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b126",
+   "BlockType": "WORD",
+   "Text": "me",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b127",
+   "BlockType": "WORD",
+   "Text": "in",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b128",
+   "BlockType": "WORD",
+   "Text": "Winter",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b129",
+   "BlockType": "WORD",
+   "Text": "Health",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b130",
+   "BlockType": "WORD",
+   "Text": "Shield",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b131",
+   "BlockType": "WORD",
+   "Text": "insurance,",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b132",
+   "BlockType": "WORD",
+   "Text": "₹1,499",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b133",
+   "BlockType": "WORD",
+   "Text": "per",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b134",
+   "BlockType": "WORD",
+   "Text": "year,",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b135",
+   "BlockType": "WORD",
+   "Text": "debited",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b136",
+   "BlockType": "WORD",
+   "Text": "from",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b137",
+   "BlockType": "WORD",
+   "Text": "my",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b138",
+   "BlockType": "WORD",
+   "Text": "pension",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b139",
+   "BlockType": "WORD",
+   "Text": "account.",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b140",
+   "BlockType": "WORD",
+   "Text": "(Optional)",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b141",
+   "BlockType": "LINE",
+   "Text": "Yes, enrol me in Winter Health Shield insurance, ₹1,499 per year, debited from my pension account. (Optional)",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b124",
+      "b125",
+      "b126",
+      "b127",
+      "b128",
+      "b129",
+      "b130",
+      "b131",
+      "b132",
+      "b133",
+      "b134",
+      "b135",
+      "b136",
+      "b137",
+      "b138",
+      "b139",
+      "b140"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b142",
+   "BlockType": "SELECTION_ELEMENT",
+   "SelectionStatus": "NOT_SELECTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.72723,
+     "Width": 0.03507,
+     "Height": 0.0248
+    }
+   }
+  },
+  {
+   "Id": "b143",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "VALUE"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.06046,
+     "Top": 0.72723,
+     "Width": 0.03507,
+     "Height": 0.0248
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b142"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b144",
+   "BlockType": "WORD",
+   "Text": "Yes,",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b145",
+   "BlockType": "WORD",
+   "Text": "enrol",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b146",
+   "BlockType": "WORD",
+   "Text": "me",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b147",
+   "BlockType": "WORD",
+   "Text": "in",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b148",
+   "BlockType": "WORD",
+   "Text": "Winter",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b149",
+   "BlockType": "WORD",
+   "Text": "Health",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b150",
+   "BlockType": "WORD",
+   "Text": "Shield",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b151",
+   "BlockType": "WORD",
+   "Text": "insurance,",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b152",
+   "BlockType": "WORD",
+   "Text": "₹1,499",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b153",
+   "BlockType": "WORD",
+   "Text": "per",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b154",
+   "BlockType": "WORD",
+   "Text": "year,",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b155",
+   "BlockType": "WORD",
+   "Text": "debited",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b156",
+   "BlockType": "WORD",
+   "Text": "from",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b157",
+   "BlockType": "WORD",
+   "Text": "my",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b158",
+   "BlockType": "WORD",
+   "Text": "pension",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b159",
+   "BlockType": "WORD",
+   "Text": "account.",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b160",
+   "BlockType": "WORD",
+   "Text": "(Optional)",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   }
+  },
+  {
+   "Id": "b161",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "KEY"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.11366,
+     "Top": 0.72723,
+     "Width": 0.82588,
+     "Height": 0.04087
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "VALUE",
+     "Ids": [
+      "b143"
+     ]
+    },
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b144",
+      "b145",
+      "b146",
+      "b147",
+      "b148",
+      "b149",
+      "b150",
+      "b151",
+      "b152",
+      "b153",
+      "b154",
+      "b155",
+      "b156",
+      "b157",
+      "b158",
+      "b159",
+      "b160"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b162",
+   "BlockType": "WORD",
+   "Text": "Signature",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.5526,
+     "Top": 0.85464,
+     "Width": 0.38694,
+     "Height": 0.07268
+    }
+   }
+  },
+  {
+   "Id": "b163",
+   "BlockType": "WORD",
+   "Text": "or",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.5526,
+     "Top": 0.85464,
+     "Width": 0.38694,
+     "Height": 0.07268
+    }
+   }
+  },
+  {
+   "Id": "b164",
+   "BlockType": "WORD",
+   "Text": "thumb",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.5526,
+     "Top": 0.85464,
+     "Width": 0.38694,
+     "Height": 0.07268
+    }
+   }
+  },
+  {
+   "Id": "b165",
+   "BlockType": "WORD",
+   "Text": "impression",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.5526,
+     "Top": 0.85464,
+     "Width": 0.38694,
+     "Height": 0.07268
+    }
+   }
+  },
+  {
+   "Id": "b166",
+   "BlockType": "WORD",
+   "Text": "of",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.5526,
+     "Top": 0.85464,
+     "Width": 0.38694,
+     "Height": 0.07268
+    }
+   }
+  },
+  {
+   "Id": "b167",
+   "BlockType": "WORD",
+   "Text": "pensioner",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.5526,
+     "Top": 0.85464,
+     "Width": 0.38694,
+     "Height": 0.07268
+    }
+   }
+  },
+  {
+   "Id": "b168",
+   "BlockType": "LINE",
+   "Text": "Signature or thumb impression of pensioner",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.5526,
+     "Top": 0.85464,
+     "Width": 0.38694,
+     "Height": 0.07268
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b162",
+      "b163",
+      "b164",
+      "b165",
+      "b166",
+      "b167"
+     ]
+    }
+   ]
+  },
+  {
+   "Id": "b169",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "VALUE"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.5526,
+     "Top": 0.85464,
+     "Width": 0.38694,
+     "Height": 0.07268
+    }
+   }
+  },
+  {
+   "Id": "b170",
+   "BlockType": "WORD",
+   "Text": "Signature",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.5526,
+     "Top": 0.85464,
+     "Width": 0.38694,
+     "Height": 0.07268
+    }
+   }
+  },
+  {
+   "Id": "b171",
+   "BlockType": "WORD",
+   "Text": "or",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.5526,
+     "Top": 0.85464,
+     "Width": 0.38694,
+     "Height": 0.07268
+    }
+   }
+  },
+  {
+   "Id": "b172",
+   "BlockType": "WORD",
+   "Text": "thumb",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.5526,
+     "Top": 0.85464,
+     "Width": 0.38694,
+     "Height": 0.07268
+    }
+   }
+  },
+  {
+   "Id": "b173",
+   "BlockType": "WORD",
+   "Text": "impression",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.5526,
+     "Top": 0.85464,
+     "Width": 0.38694,
+     "Height": 0.07268
+    }
+   }
+  },
+  {
+   "Id": "b174",
+   "BlockType": "WORD",
+   "Text": "of",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.5526,
+     "Top": 0.85464,
+     "Width": 0.38694,
+     "Height": 0.07268
+    }
+   }
+  },
+  {
+   "Id": "b175",
+   "BlockType": "WORD",
+   "Text": "pensioner",
+   "TextType": "PRINTED",
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.5526,
+     "Top": 0.85464,
+     "Width": 0.38694,
+     "Height": 0.07268
+    }
+   }
+  },
+  {
+   "Id": "b176",
+   "BlockType": "KEY_VALUE_SET",
+   "EntityTypes": [
+    "KEY"
+   ],
+   "Confidence": 99,
+   "Geometry": {
+    "BoundingBox": {
+     "Left": 0.5526,
+     "Top": 0.85464,
+     "Width": 0.38694,
+     "Height": 0.07268
+    }
+   },
+   "Relationships": [
+    {
+     "Type": "VALUE",
+     "Ids": [
+      "b169"
+     ]
+    },
+    {
+     "Type": "CHILD",
+     "Ids": [
+      "b170",
+      "b171",
+      "b172",
+      "b173",
+      "b174",
+      "b175"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+/** What differs between this laptop and AWS. Everything else is the same code. */
+import type { Blueprint } from '../../web/src/types';
+import type { Job } from '../shared/api';
+import type { Model } from '../shared/llm';
+import type { Block } from '../shared/textract';
+
+export interface Store {
+  /** Every cached layout, to compare signatures against. */
+  layouts(): Promise<{ layoutId: string; templateSignature: string }[]>;
+  blueprint(layoutId: string): Promise<Blueprint | null>;
+  saveBlueprint(blueprint: Blueprint): Promise<void>;
+  image(id: string): Promise<Uint8Array | null>;
+  saveImage(id: string, image: Uint8Array): Promise<void>;
+  deleteImage(id: string): Promise<void>;
+  job(jobId: string): Promise<Job | null>;
+  saveJob(jobId: string, job: Job): Promise<void>;
+}
+
+export type Deps = {
+  store: Store;
+  /** Amazon Textract. */
+  analyze(image: Uint8Array): Promise<Block[]>;
+  /** Writes the spoken questions (Nova). */
+  writer: Model;
+  /** Audits the tick boxes (Ergo). */
+  auditor: Model;
+  /** Runs `runJob` outside the request, so the request returns at once. */
+  startJob(jobId: string, templateSignature: string): Promise<void>;
+  now(): Date;
+};
