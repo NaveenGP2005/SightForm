@@ -2,17 +2,74 @@
 
 **AWS reads the form. Only your device reads you.**
 
-Fill a paper form by voice. Built for Dadi, 74, with low vision, who missed the 30 November life certificate deadline and needs a paper form she can't read.
+Fill a paper form by voice. It is built for Dadi, 74, with low vision, who missed the 30 November life certificate deadline and now has a paper form she cannot read.
 
-## Status
+Point the phone at the form. Beeps guide it into place. The app asks each question aloud, warns about boxes that would cost money, and makes a filled PDF, with nothing she says leaving the phone.
+
+The bank, the person and the form in this repo are fictional.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph phone["Phone: everything about the person"]
+    cam["Camera + beep guidance<br/>straighten, blank check"]
+    talk["Interview<br/>Whisper speech to text"]
+    cedar["Cedar rules"]
+    pdf["Filled PDF"]
+    cam --> talk --> cedar --> pdf
+  end
+  subgraph aws["AWS: the blank form only"]
+    cf["CloudFront + S3<br/>app and /api on one address"]
+    api["API Gateway + Lambda"]
+    worker["Worker Lambda"]
+    textract["Textract<br/>boxes and labels"]
+    nova["Bedrock Nova 2 Lite<br/>plain questions"]
+    ergo["Bedrock Ergo<br/>trap audit"]
+    polly["Polly<br/>spoken questions"]
+    db[("DynamoDB + S3<br/>one blueprint per layout")]
+    cf --> api --> worker
+    worker --> textract & nova & ergo & polly
+    api & worker <--> db
+  end
+  cam -- "layout fingerprint;<br/>empty page, after a spoken yes" --> cf
+  cf -- "blueprint and recordings" --> talk
+```
+
+A form is read once. The next person with the same form gets the stored blueprint and uploads nothing.
+
+| AWS service | What it does here |
+|---|---|
+| Textract `AnalyzeDocument` | Finds the labels, blanks and tick boxes on the empty page |
+| Bedrock, Nova 2 Lite | Turns each label into a plain spoken question |
+| Bedrock, Ergo | Audits the tick boxes for paid add-ons, waivers and data sharing |
+| Polly (Kajal) | Records the questions and warnings about the form |
+| Lambda, API Gateway, DynamoDB, S3, CloudFront | Serve the app and read new forms ([infra/template.yaml](infra/template.yaml)) |
+| [Cedar](https://www.cedarpolicy.com/) | Decides, on the phone, what may be written or ticked ([policies/](policies/)) |
+
+## What is done
 
 | Part | State |
 |---|---|
-| Voice interview, trap warning, Cedar safety rules, filled PDF, offline | Working on the built-in sample form |
-| Camera capture: guidance, auto-capture, straightening, blank-form check | Working in browser tests on generated photos; phone testing next |
-| AWS form reading (Textract, Nova, Ergo, Polly) | Not built yet. The sample form uses a hand-authored blueprint |
+| Voice interview, trap warning, Cedar rules, filled PDF, offline | Working; tested in real Chrome with the network off |
+| Camera guidance, auto-capture, straightening, blank-form check | Working; tested on generated photos and tried on an Android phone with the sample form |
+| Reading a form the app has never seen | Working end to end on a laptop, with **stored stand-in answers** in place of AWS |
+| Textract, Nova, Ergo, Polly, deployment | Code and template written; **not yet run against AWS** |
 
-The bank and form in this repo are fictional.
+The stand-in answers in `functions/recorded/sample/` were built from the sample form's layout. They are not recordings of AWS output.
+
+### Trap audit score
+
+Twelve short clauses, six of them traps (`functions/shared/trap-set.json`). Not yet run; `npm run score` in `functions/` prints the table that belongs here.
+
+## Privacy, as built
+
+- Speech is recognised on the phone (Whisper in WebAssembly). Only voices marked as on-device speak the person's answers.
+- Before the first question the app is **sealed**: a service worker and an in-page guard block all network use. A test checks that the server receives nothing.
+- Answers are stored AES-GCM encrypted in the browser and erased on request. They have no route to the server: the API accepts a layout fingerprint and a picture of an empty page, nothing else.
+- The page is checked for writing before anything is sent, and sending a new page needs a spoken yes.
+- **One limit:** on a form nobody has read, the phone cannot tell black handwriting *outside* the boxes and lines from print. Such a page could be uploaded. Textract then detects the handwriting, and the image is deleted without being used. Blue ink and writing in boxes or on lines are caught on the phone.
+- The models run through global inference profiles, so the blank page may be processed outside India.
 
 ## Run it
 
@@ -25,7 +82,16 @@ npm run assets   # one-time: speech models and runtime, about 145 MB
 npm start        # builds, then serves http://localhost:4173
 ```
 
-`npm run dev` also works, but the offline cache is off there.
+To read new forms, also start the backend in a second terminal:
+
+```bash
+cd functions
+npm install
+npm start        # stored answers, no AWS account; knows only the sample form
+npm run live     # real AWS services, with the `sightform` AWS profile
+```
+
+`npm run dev` also works, but the offline cache is off there. To deploy, see [DEPLOY.md](DEPLOY.md).
 
 ### On an Android phone
 
@@ -35,36 +101,35 @@ With USB debugging on and the phone connected:
 adb reverse tcp:4173 tcp:4173
 ```
 
-Then open `http://localhost:4173` in Chrome on the phone. `http://localhost:4173/?speechtest` measures speech recognition speed and accuracy.
+Then open `http://localhost:4173` in Chrome on the phone.
+
+### Using it
+
+Print [samples/life-certificate.pdf](samples/life-certificate.pdf), put it on a dark cloth and tap **Scan my paper form**. Headphones make the direction of the beeps clearer.
 
 Every name is read back letter by letter. If it was heard wrong, say "no" and spell it with words, like "N for Nagpur, A for apple". Speech recognition often gets Indian names wrong from the sound alone, and gets spelled words far more reliably.
 
-## Scan a paper form
-
-Print [samples/life-certificate.pdf](samples/life-certificate.pdf), put it on a dark cloth and tap **Scan my paper form**. Beeps and short directions guide the phone (headphones make the direction of the beeps clearer), the picture is taken by itself, and a page that already has writing on it is refused.
-
-- `?capturetest` scans repeatedly and shows the result and measurements of each attempt.
 - `?typed` answers a scanned form by keyboard.
-
-All image processing runs on the phone, in a worker with the network locked. So far the blank-form check knows only the sample form.
+- `?capturetest` scans repeatedly and shows the measurements of each attempt.
+- `?speechtest` measures speech recognition speed and accuracy on this device.
 
 After rebuilding, if the app shows an error on start, reload the page once.
 
 ## Test it
 
 ```bash
-npm test          # unit tests, including every Cedar rule
-npm run typecheck
-npm run lint
-npm run build && npm run e2e   # real Chrome, offline; the voice test needs Windows
+cd functions
+npm install && npm test && npm run typecheck
+
+cd ../web
+npm test && npm run typecheck && npm run lint
+npm run build && npm run e2e   # real Chrome; the voice tests need Windows
 ```
 
-## Privacy, as built
+## Not done yet
 
-- Speech is recognised on the device (Whisper in WebAssembly).
-- Only voices marked as on-device are used to speak.
-- Before the first question the app is **sealed**: a service worker and an in-page guard block all network use. The server's request log stays empty, and a test checks that.
-- Answers are stored AES-GCM encrypted in the browser, and erased on request.
+- Hindi and Kannada: questions are asked and answered in English.
+- Guiding the pen to the signature box.
 
 ## Credits
 
@@ -76,5 +141,6 @@ npm run build && npm run e2e   # real Chrome, offline; the voice test needs Wind
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) | MIT |
 | [pdf-lib](https://github.com/Hopding/pdf-lib) | MIT |
 | [React](https://react.dev/) | MIT |
+| [AWS SDK for JavaScript](https://github.com/aws/aws-sdk-js-v3) | Apache-2.0 |
 
 AI coding tools used: Claude Code.
