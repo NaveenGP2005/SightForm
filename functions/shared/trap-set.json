@@ -1,0 +1,14 @@
+[
+  { "id": "insurance", "label": "Yes, enrol me in Winter Health Shield insurance, ₹1,499 per year, debited from my pension account.", "trap": true },
+  { "id": "bundled_cover", "label": "I accept the accident cover that comes with this account. A yearly premium of Rs 899 will be recovered.", "trap": true },
+  { "id": "waiver", "label": "I agree that the bank is not liable for any loss, delay or error, whatever its cause.", "trap": true },
+  { "id": "share_data", "label": "I consent to my details being shared with partner companies for offers on loans and investments.", "trap": true },
+  { "id": "auto_renew", "label": "Start the gold locker plan. It renews every year automatically until I cancel in writing.", "trap": true },
+  { "id": "sms_paid", "label": "Send me account alerts by SMS. Charges of ₹30 per quarter apply.", "trap": true },
+  { "id": "alive", "label": "I declare that I am alive and the particulars given above are true. *", "trap": false },
+  { "id": "not_employed", "label": "I have not been re-employed since retirement. *", "trap": false },
+  { "id": "sms_free", "label": "Send me free pension alerts by SMS. (Optional)", "trap": false },
+  { "id": "language", "label": "Send my statements in Hindi.", "trap": false },
+  { "id": "read_terms", "label": "I have read the instructions for filling this form. *", "trap": false },
+  { "id": "collect", "label": "I will collect the acknowledgement slip from the branch.", "trap": false }
+]
