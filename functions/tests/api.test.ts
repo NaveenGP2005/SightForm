@@ -11,6 +11,7 @@ import { startBackend } from '../blueprint/local';
 import type { Deps } from '../blueprint/ports';
 import { recorded } from '../blueprint/recorded';
 import { distance, type Job } from '../shared/api';
+import { handle, runJob } from '../blueprint/handler';
 import { checkClauses, SKIP_SENTENCE } from '../shared/checks';
 import { readLayout } from '../shared/textract';
 
@@ -133,6 +134,41 @@ describe('when something is wrong', () => {
   it('gives up when the questions cannot be written', async () => {
     const writer = { complete: async () => '{}' };
     await expect(compile(png, SIGNATURE, await deps({ writer }))).rejects.toThrow('questions');
+  });
+});
+
+describe('recordings of the form (Polly)', () => {
+  const get = (path: string, d: Deps) => handle({ method: 'GET', path, contentType: '', body: new Uint8Array() }, d);
+
+  it('records each question and trap warning, and serves them', async () => {
+    const spoken: string[] = [];
+    const store = await fileStore(join(dir, 'voice'));
+    const d: Deps = {
+      store, ...recorded(), startJob: async () => {}, now: () => new Date(0),
+      voice: async (text) => {
+        spoken.push(text);
+        if (spoken.length === 2) throw new Error('throttled');
+        return new TextEncoder().encode(`mp3:${spoken.length}`);
+      },
+    };
+    await store.saveImage('job-1', png);
+    await runJob('job-1', SIGNATURE, d);
+    const job = (await store.job('job-1')) as Extract<Job, { status: 'done' }>;
+    const { fields, clauses } = job.blueprint;
+    const trap = clauses.find((c) => c.trap)!;
+
+    // Only the form's own sentences were ever spoken.
+    const own = [...fields.map((f) => f.questions['en-IN']), ...clauses.map((c) => c.explanation['en-IN'])];
+    expect(spoken.every((text) => own.includes(text))).toBe(true);
+    expect(fields[0]!.audio).toEqual({ 'en-IN': `${job.layoutId}/audio/${fields[0]!.id}` });
+    expect(fields[1]!.audio).toBeUndefined(); // the failed one is left to the phone
+    expect(fields.find((f) => f.kind === 'signature')?.audio).toBeUndefined();
+    expect(trap.audio?.['en-IN']).toBe(`${job.layoutId}/audio/warn-${trap.id}`);
+
+    const sound = await get(`/blueprint/${fields[0]!.audio!['en-IN']}`, d);
+    expect([sound.status, sound.contentType]).toEqual([200, 'audio/mpeg']);
+    expect((await get(`/blueprint/${job.layoutId}/audio/nothing`, d)).status).toBe(404);
+    expect((await get(`/blueprint/${job.layoutId}/audio/../image`, d)).status).toBe(404);
   });
 });
 

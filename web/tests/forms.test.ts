@@ -1,7 +1,8 @@
 /** Choosing what to do with a good photo, and the phone's memory of forms. */
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { compileForm, matchForm } from '../src/api/blueprint';
+import { compileForm, formAudio, matchForm } from '../src/api/blueprint';
+import { withRecordings } from '../src/audio/recorded';
 import { checkBlueprint } from '../src/api/check';
 import type { KnownForm, ScanOutcome } from '../src/capture/protocol';
 import { resolveForm, type ResolveIO } from '../src/forms/resolve';
@@ -124,6 +125,14 @@ describe('forms kept on the phone', () => {
     expect(await saved[0]!.image.text()).toBe('page');
     expect(saved[0]!.image.type).toBe('image/png');
   });
+
+  it('keeps the recordings with the form', async () => {
+    const sound = new Blob(['mp3'], { type: 'audio/mpeg' });
+    await saveForm({ blueprint: compiled, image: page, audio: [['What is your name?', sound]] }, 99);
+    const [text, back] = (await savedForms())[0]!.audio![0]!;
+    expect(text).toBe('What is your name?');
+    expect([await back.text(), back.type]).toEqual(['mp3', 'audio/mpeg']);
+  });
 });
 
 describe('the network calls', () => {
@@ -164,5 +173,51 @@ describe('a blueprint from the network', () => {
     expect(() => checkBlueprint(bad)).toThrow('outside');
     expect(() => checkBlueprint({ ...sample(), fields: [] })).toThrow('no fields');
     expect(() => checkBlueprint({ ...sample(), auditStatus: 'maybe' })).toThrow('audit');
+  });
+});
+
+describe('recorded sentences', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('are fetched only from the backend\'s own recording paths', async () => {
+    const asked: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      asked.push(url);
+      return new Response('mp3', { headers: { 'content-type': 'audio/mpeg' } });
+    });
+    const form = sample();
+    form.fields[0]!.audio = { 'en-IN': 'form-000000000001/audio/full_name' };
+    form.fields[1]!.audio = { 'en-IN': 'https://elsewhere.example/x.mp3' };
+    const got = await formAudio(form);
+    expect(asked).toEqual(['/api/blueprint/form-000000000001/audio/full_name']);
+    expect(got.map(([text]) => text)).toEqual([form.fields[0]!.questions['en-IN']]);
+  });
+
+  it('are played, and everything else is left to the phone\'s voice', async () => {
+    const spoken: string[] = [];
+    let played = 0;
+    let fail = false;
+    const device = { voiceName: 'x', stop: () => {}, speak: async (text: string) => void spoken.push(text) };
+    const speaker = withRecordings(device, () => new Map([['Question?', new Blob(['mp3'])]]), () => {
+      const player = {
+        onended: null as (() => void) | null,
+        onerror: null as (() => void) | null,
+        pause: () => {},
+        play: async () => {
+          if (fail) throw new Error('not allowed');
+          played++;
+          setTimeout(() => player.onended?.());
+        },
+      };
+      return player;
+    });
+
+    await speaker.speak('Question?');
+    await speaker.speak('I heard Asha.');
+    expect([played, spoken]).toEqual([1, ['I heard Asha.']]);
+    // A recording that cannot be played is still said.
+    fail = true;
+    await speaker.speak('Question?');
+    expect(spoken).toEqual(['I heard Asha.', 'Question?']);
   });
 });

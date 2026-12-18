@@ -4,6 +4,7 @@ import { distance, MAX_DISTANCE, MAX_IMAGE_BYTES, SIGNATURE, type Found, type Jo
 import { compile, Refused } from './compile';
 import { imageSize } from './image';
 import type { Deps } from './ports';
+import { addVoice } from './voice';
 
 export type Request = { method: string; path: string; contentType: string; body: Uint8Array };
 export type Response = { status: number; contentType: string; body: string | Uint8Array };
@@ -75,6 +76,7 @@ export async function runJob(jobId: string, templateSignature: string, deps: Dep
     let found = await cached(templateSignature, deps, 0);
     if (!found) {
       const blueprint = await compile(image, templateSignature, deps);
+      await addVoice(blueprint, deps);
       await deps.store.saveImage(blueprint.layoutId, image);
       await deps.store.saveBlueprint(blueprint);
       found = { layoutId: blueprint.layoutId, blueprint };
@@ -104,6 +106,11 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   if (method === 'GET' && layoutId) {
     const image = await deps.store.image(layoutId);
     return image ? { status: 200, contentType: imageSize(image)!.type, body: image } : refuse(404, 'no such form');
+  }
+  const audio = /^\/blueprint\/(form-[0-9a-f]{12})\/audio\/([a-z0-9_-]{1,80})$/.exec(path);
+  if (method === 'GET' && audio) {
+    const sound = await deps.store.image(`${audio[1]}_${audio[2]}.mp3`);
+    return sound ? { status: 200, contentType: 'audio/mpeg', body: sound } : refuse(404, 'no such recording');
   }
   return refuse(404, 'no such route');
 }

@@ -69,3 +69,30 @@ export async function compileForm(image: Blob, templateSignature: string): Promi
     return { kind: 'failed', reason: 'error' };
   }
 }
+
+const RECORDING = /^form-[0-9a-f]{12}\/audio\/[a-z0-9_-]{1,80}$/;
+
+/**
+ * The form's recorded questions and warnings, by sentence. Anything missing is
+ * simply spoken by the phone instead.
+ */
+export async function formAudio(blueprint: Blueprint): Promise<[string, Blob][]> {
+  const wanted = [
+    ...blueprint.fields.map((f) => [f.questions['en-IN'], f.audio?.['en-IN']] as const),
+    ...blueprint.clauses.map((c) => [c.explanation['en-IN'], c.audio?.['en-IN']] as const),
+  ];
+  const got = await Promise.all(
+    wanted.map(async ([text, path]): Promise<[string, Blob] | null> => {
+      // Only our own address, and only the shape the backend writes.
+      if (!path || !RECORDING.test(path)) return null;
+      try {
+        const response = await fetch(`${BASE}/${path}`, { signal: AbortSignal.timeout(10_000) });
+        if (!response.ok || !response.headers.get('content-type')?.startsWith('audio/')) return null;
+        return [text, await response.blob()];
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return got.filter((entry) => entry !== null);
+}

@@ -33,6 +33,7 @@ export type Clause = {
   trapType?: 'paid_addon' | 'liability_waiver' | 'data_sharing' | 'auto_renewal' | 'other';
   costInr?: number;
   explanation: { 'en-IN': string; 'hi-IN': string };
+  audio?: { 'en-IN'?: string; 'hi-IN'?: string };
   required: boolean;
 };
 

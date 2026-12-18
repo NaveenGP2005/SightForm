@@ -24,6 +24,8 @@ export type Deps = {
   writer: Model;
   /** Audits the tick boxes (Ergo). */
   auditor: Model;
+  /** Speaks a sentence from the blank form as MP3 (Polly). Absent: the phone speaks it. */
+  voice?(text: string): Promise<Uint8Array>;
   /** Runs `runJob` outside the request, so the request returns at once. */
   startJob(jobId: string, templateSignature: string): Promise<void>;
   now(): Date;

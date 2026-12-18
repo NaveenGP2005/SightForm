@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { compileForm, formImage, matchForm } from '../api/blueprint';
+import { compileForm, formAudio, formImage, matchForm } from '../api/blueprint';
+import { withRecordings, type Recordings } from '../audio/recorded';
 import { loadSampleForm } from '../api/sample';
 import { audioContext, earcon } from '../audio/context';
 import { createSpeaker, loadVoices, pickVoice, type Speaker } from '../audio/tts';
 import type { Scanner } from '../capture/client';
 import type { KnownForm, ScanOutcome } from '../capture/protocol';
 import { resolveForm } from '../forms/resolve';
-import { savedForms, saveForm } from '../forms/store';
+import { savedForms, saveForm, type StoredForm } from '../forms/store';
 import { runInterview, type DecisionLogEntry, type Expect, type Heard, type InterviewIO } from '../interview/interview';
 import { parseCommand, parseYesNo } from '../interview/normalise';
 import { S } from '../interview/strings';
@@ -28,7 +29,7 @@ const typedOnly = new URLSearchParams(location.search).has('typed');
 
 type Phase = 'start' | 'preparing' | 'scan' | 'asking' | 'rescan' | 'interview' | 'done';
 type Waiting = { expect: Expect; answer(text: string): void; typing(): void; listenAgain(): void };
-type Session = { vault: Vault; speaker: Speaker; mic?: Mic; stt?: Transcriber; blueprint: Blueprint; image: Blob; forms: KnownForm[] };
+type Session = { vault: Vault; speaker: Speaker; mic?: Mic; stt?: Transcriber; blueprint: Blueprint; image: Blob; forms: KnownForm[]; saved: StoredForm[]; recordings?: Recordings };
 
 const REASON: Record<string, string> = {
   deny_low_confidence: 'the print is too unclear',
@@ -230,11 +231,16 @@ export function App() {
             setStatus('Please wait…');
             await s.speaker.speak(text);
           },
-          remember: (form) => saveForm(form).catch(() => {}), // a full disk only costs the cache
+          remember: async (form) => {
+            const audio = await formAudio(form.blueprint);
+            s.recordings = new Map(audio);
+            await saveForm({ ...form, audio }).catch(() => {}); // a full disk only costs the cache
+          },
         });
         if ('page' in result) {
           s.blueprint = result.blueprint;
           s.image = result.page;
+          s.recordings ??= new Map(s.saved.find((f) => f.blueprint.layoutId === result.blueprint.layoutId)?.audio);
           setStatus('');
           return;
         }
@@ -264,7 +270,7 @@ export function App() {
     setPhase('preparing');
     try {
       const voice = pickVoice(await loadVoices(), 'en-IN');
-      const speaker = createSpeaker(voice);
+      const speaker = withRecordings(createSpeaker(voice), () => session.current?.recordings);
       if (!voice) setError('No on-device voice was found, so prompts are shown but not spoken.');
       void speaker.speak('Getting ready. This takes longer the first time.');
 
@@ -278,7 +284,7 @@ export function App() {
         ...cached.map((f) => ({ ...f, source: 'cache' as const })),
         { blueprint, image, source: 'builtin' },
       ];
-      session.current = { vault, speaker, blueprint, image, forms };
+      session.current = { vault, speaker, blueprint, image, forms, saved: cached };
 
       if (withVoice) {
         setStatus('Allow the microphone…');
