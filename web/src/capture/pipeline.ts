@@ -1,9 +1,9 @@
 /** Everything that happens to the captured photo, from raw pixels to a verdict. */
 import type { Blueprint } from '../types';
-import { checkBlank, type BlankReport } from './blank';
+import { checkBlank, clearEdges, type BlankReport } from './blank';
 import { detectPage } from './detect';
 import { homography, multiply, type Quad } from './geometry';
-import { flatten, shrink, warp, type Gray } from './image';
+import { flatten, shrink, warp, whitenOffPaper, type Gray } from './image';
 import { align, corners, findOrientation, sharpness, type Template } from './match';
 
 export type CaptureStatus =
@@ -50,14 +50,15 @@ export function processPhoto(photo: Gray, template: Template, blueprint: Bluepri
   const { widthPx: width, heightPx: height } = blueprint.page;
   const rough = homography(corners(width, height), quad);
   if (!rough) return result('no_page');
-  const aligned = align(flatten(warp(photo, rough, width, height)), template);
+  const straightened = (toPhoto: typeof rough) => whitenOffPaper(flatten(warp(photo, toPhoto, width, height)), toPhoto, outline);
+  const aligned = align(straightened(rough), template);
   const inliers = aligned?.inliers.length ?? 0;
   if (!aligned || inliers < Math.max(12, template.anchors.length * 0.45)) {
     return result('unknown_form', { score, anchors: inliers });
   }
 
   // Straighten once more, directly from the photo, using the fitted alignment.
-  const page = flatten(warp(photo, multiply(rough, aligned.correction), width, height));
+  const page = straightened(multiply(rough, aligned.correction));
   const ratios = aligned.inliers
     .map(({ anchor }) => sharpness(page, anchor.x, anchor.y) / anchor.detail)
     .sort((a, b) => a - b);
@@ -65,5 +66,5 @@ export function processPhoto(photo: Gray, template: Template, blueprint: Bluepri
   if (sharp < MIN_SHARPNESS) return result('blurry', { score, anchors: inliers, sharp });
 
   const report = checkBlank(page, template.page, blueprint);
-  return result(report.blank ? 'blank' : 'written', { page, report, score, anchors: inliers, sharp });
+  return result(report.blank ? 'blank' : 'written', { page: clearEdges(page), report, score, anchors: inliers, sharp });
 }

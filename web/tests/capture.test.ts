@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { apply, homography, orderCorners, type Pt } from '../src/capture/geometry';
 import { detectPage } from '../src/capture/detect';
-import { createGray, shrink, type Gray } from '../src/capture/image';
+import { createGray, resize, shrink, type Gray } from '../src/capture/image';
 import { prepareTemplate } from '../src/capture/match';
 import { processPhoto } from '../src/capture/pipeline';
 import { sample } from './helpers';
@@ -11,6 +11,9 @@ const form = loadForm();
 const blueprint = sample();
 const template = prepareTemplate(form);
 const run = (page: Gray, options?: SceneOptions) => processPhoto(photograph(page, options), template, blueprint);
+
+// These tests compute without pausing; let the test runner's messages through between them.
+afterEach(() => new Promise<void>((done) => setImmediate(done)));
 
 /** Everyday variations: tilt, turn, light, noise, curl. */
 const SCENES: [string, SceneOptions][] = [
@@ -85,6 +88,37 @@ describe('a blank copy is accepted', () => {
     const result = run(form, { quad, seed: 20 + turn });
     expect(result.status).toBe('blank');
   }, 30_000);
+});
+
+/** The form as a printer might put it on the paper: scaled and off-centre. */
+function printed(page: Gray, scale: number, dx: number, dy: number): Gray {
+  const small = resize(page, Math.round(page.width * scale), Math.round(page.height * scale));
+  const out = createGray(page.width, page.height);
+  out.data.fill(255);
+  const left = Math.round((page.width - small.width) / 2) + dx;
+  const top = Math.round((page.height - small.height) / 2) + dy;
+  for (let y = 0; y < small.height; y++) {
+    for (let x = 0; x < small.width; x++) {
+      const u = x + left;
+      const v = y + top;
+      if (u >= 0 && v >= 0 && u < out.width && v < out.height) out.data[v * out.width + u] = small.data[y * small.width + x]!;
+    }
+  }
+  return out;
+}
+
+describe('printers that shrink or shift the page', () => {
+  const box = boxOf(blueprint, 'name');
+  const filled = write(form, handwriting(box.x + 40, box.y + box.h / 2, 6, 5));
+
+  it.each([
+    [0.97, 0, 0], [0.94, 0, 0], [0.9, 0, 0], [1, 40, 30], [1, -40, -30], [0.95, -35, 45],
+  ])('printed at %f, moved by %i, %i', (scale, dx, dy) => {
+    expect(run(printed(form, scale, dx, dy)).status).toBe('blank');
+    const result = run(printed(filled, scale, dx, dy));
+    expect(result.status).toBe('written');
+    expect(result.report!.written).toContain('name');
+  }, 60_000);
 });
 
 describe('a written copy is refused', () => {

@@ -30,6 +30,19 @@ export function orderCorners(points: Pt[]): Quad {
 /** Re-labels which corner counts as top-left (a quarter turn per step). */
 export const rotateQuad = (q: Quad, k: number): Quad => [q[k % 4]!, q[(k + 1) % 4]!, q[(k + 2) % 4]!, q[(k + 3) % 4]!];
 
+/** Is the point inside a convex shape whose corners run in order? */
+export function inside(quad: Quad, x: number, y: number): boolean {
+  let side = 0;
+  for (let i = 0; i < 4; i++) {
+    const a = quad[i]!;
+    const b = quad[(i + 1) % 4]!;
+    const cross = (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x);
+    if (cross * side < 0) return false;
+    if (cross) side = cross;
+  }
+  return true;
+}
+
 export function apply(h: Mat3, x: number, y: number): Pt {
   const w = h[6]! * x + h[7]! * y + h[8]!;
   return { x: (h[0]! * x + h[1]! * y + h[2]!) / w, y: (h[3]! * x + h[4]! * y + h[5]!) / w };

@@ -4,6 +4,7 @@ import { audioContext, earcon } from '../audio/context';
 import { createSpeaker, loadVoices, pickVoice, type Speaker } from '../audio/tts';
 import { runInterview, type DecisionLogEntry, type Expect, type Heard, type InterviewIO } from '../interview/interview';
 import { parseCommand } from '../interview/normalise';
+import { S } from '../interview/strings';
 import { loadPolicy } from '../policy/browser';
 import { createGuard } from '../seal/guard';
 import { offlineSupported, swSeal, swStatus, swUnseal } from '../seal/worker-client';
@@ -14,10 +15,13 @@ import type { Blueprint, Field } from '../types';
 import { Vault } from '../vault/vault';
 import { cacheForOffline } from './setup';
 import { DEFAULT_MODEL, PAUSE_MS } from './config';
+import { Scan } from './Scan';
 
 const guard = createGuard(window);
+/** `?typed` answers a scanned form by keyboard, without loading speech recognition. */
+const typedOnly = new URLSearchParams(location.search).has('typed');
 
-type Phase = 'start' | 'preparing' | 'interview' | 'done';
+type Phase = 'start' | 'preparing' | 'scan' | 'rescan' | 'interview' | 'done';
 type Waiting = { expect: Expect; answer(text: string): void; typing(): void; listenAgain(): void };
 type Session = { vault: Vault; speaker: Speaker; mic?: Mic; stt?: Transcriber; blueprint: Blueprint; image: Blob };
 
@@ -43,6 +47,8 @@ export function App() {
   const [turn, setTurn] = useState(0); // counts questions; also used by the browser tests
   const [sealed, setSealed] = useState(false);
   const [attempts, setAttempts] = useState(0);
+  const [scans, setScans] = useState(0); // counts scans; each gets a fresh camera screen
+  const scanned = useRef<(page: Blob) => void>(undefined);
   const session = useRef<Session>(undefined);
   const preview = useRef<HTMLCanvasElement>(null);
   const page = useRef<HTMLCanvasElement>(null);
@@ -167,7 +173,15 @@ export function App() {
     setPhase('done');
   }, [listen, redraw]);
 
-  const start = useCallback(async (withVoice: boolean) => {
+  /** Show the camera until a blank copy of the form has been captured. */
+  const scanForm = () =>
+    new Promise<Blob>((resolve) => {
+      scanned.current = resolve;
+      setScans(1);
+      setPhase('scan');
+    });
+
+  const start = useCallback(async (withVoice: boolean, scan = false) => {
     audioContext(); // must be unlocked inside the tap
     setError('');
     setPhase('preparing');
@@ -190,6 +204,8 @@ export function App() {
         setStatus('Loading speech recognition on this device…');
         session.current.stt = await loadTranscriber(DEFAULT_MODEL);
       }
+      // The user's own page, straightened, takes the place of the sample image.
+      if (scan) session.current.image = await scanForm();
       await interview(speaker);
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
@@ -249,14 +265,51 @@ export function App() {
       {phase === 'start' && (
         <section className="start">
           <p>Fill a pension life certificate by voice. Your answers stay on this device.</p>
-          <button className="primary big" onClick={() => void start(true)}>Try the sample form with voice</button>
+          <button className="primary big" onClick={() => void start(!typedOnly, true)}>Scan my paper form</button>
+          <button className="big" onClick={() => void start(true)}>Try the sample form with voice</button>
           <button className="big" onClick={() => void start(false)}>Try it by typing</button>
           <p className="hint">The first start downloads the speech model to this device (about 100 MB).</p>
           <a href="?speechtest">Speech test</a>
+          <a href="?capturetest">Capture test</a>
         </section>
       )}
 
       {phase === 'preparing' && <p className="status" role="status">{status}</p>}
+
+      {phase === 'scan' && session.current && (
+        <Scan
+          key={scans}
+          blueprint={session.current.blueprint}
+          form={session.current.image}
+          speaker={session.current.speaker}
+          intro={scans === 1 ? S.scan.intro : S.scan.again}
+          onOutcome={(outcome) => {
+            if (outcome.image) scanned.current?.(outcome.image);
+            else {
+              setError(outcome.status === 'written' ? S.scan.written : S.scan.unknown);
+              setPhase('rescan');
+              void session.current?.speaker.speak(S.scan.rescan);
+            }
+          }}
+          onError={(message) => {
+            setError(message);
+            setPhase('rescan');
+            void session.current?.speaker.speak(S.scan.noCamera);
+          }}
+        />
+      )}
+
+      {phase === 'rescan' && (
+        <section className="scan">
+          <button
+            className="primary shoot"
+            onClick={() => { setError(''); setScans((n) => n + 1); setPhase('scan'); }}
+          >
+            Scan again
+          </button>
+          <button className="big" onClick={() => location.reload()}>Back to the start</button>
+        </section>
+      )}
 
       {(phase === 'interview' || phase === 'done') && (
         <>

@@ -40,4 +40,34 @@ export const S = {
     `Finished. I filled ${filled} answers, ticked ${ticked} boxes, and left ${left} empty. ` +
     'Save the P D F, then sign it.',
   stopped: 'Stopped. Nothing more will be filled.',
+  scan: {
+    intro:
+      'Put the form on a dark cloth. Hold the phone flat above it, with the top of the phone pointing away from you. ' +
+      'Tap the screen if you want to take the picture yourself.',
+    again: 'Put a blank copy down. Scanning again.',
+    cue: {
+      dark: 'It is too dark. Add some light.',
+      search: 'I cannot see the page. Lift the phone a little.',
+      left: 'Move left.',
+      right: 'Move right.',
+      forward: 'Move forward.',
+      back: 'Move back.',
+      raise: 'Move higher.',
+      lower: 'Move closer.',
+      level: 'Hold the phone flat.',
+      twist_left: 'Turn the phone left a little.',
+      twist_right: 'Turn the phone right a little.',
+      still: 'Hold still.',
+      ready: 'Hold still.',
+    },
+    tapHint: 'You can tap the screen to take the picture now.',
+    checking: 'Got it. Checking the page.',
+    blank: 'The page is straight and blank.',
+    written: 'This form already has writing on it. I will not upload it.',
+    noPage: 'I could not see the whole page. Let us try again.',
+    blurry: 'The picture was blurry. Let us try again. Hold still.',
+    unknown: 'I do not recognise this form yet.',
+    rescan: 'Put a blank copy down, then tap the middle of the screen to scan again.',
+    noCamera: 'I cannot use the camera. Allow camera access, then tap the middle of the screen.',
+  },
 } as const;

@@ -9,7 +9,7 @@ Fill a paper form by voice. Built for Dadi, 74, with low vision, who missed the 
 | Part | State |
 |---|---|
 | Voice interview, trap warning, Cedar safety rules, filled PDF, offline | Working on the built-in sample form |
-| Camera capture | Not built yet |
+| Camera capture: guidance, auto-capture, straightening, blank-form check | Working in browser tests on generated photos; phone testing next |
 | AWS form reading (Textract, Nova, Ergo, Polly) | Not built yet. The sample form uses a hand-authored blueprint |
 
 The bank and form in this repo are fictional.
@@ -36,6 +36,15 @@ adb reverse tcp:4173 tcp:4173
 ```
 
 Then open `http://localhost:4173` in Chrome on the phone. `http://localhost:4173/?speechtest` measures speech recognition speed and accuracy.
+
+## Scan a paper form
+
+Print [samples/life-certificate.pdf](samples/life-certificate.pdf), put it on a dark cloth and tap **Scan my paper form**. Beeps and short directions guide the phone (headphones make the direction of the beeps clearer), the picture is taken by itself, and a page that already has writing on it is refused.
+
+- `?capturetest` scans repeatedly and shows the result and measurements of each attempt.
+- `?typed` answers a scanned form by keyboard.
+
+All image processing runs on the phone, in a worker with the network locked. So far the blank-form check knows only the sample form.
 
 After rebuilding, if the app shows an error on start, reload the page once.
 

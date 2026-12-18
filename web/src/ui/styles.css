@@ -24,6 +24,12 @@ form input { flex: 1; min-width: 0; }
 .page { position: relative; }
 .page canvas { width: 100%; display: block; border-radius: 6px; background: #fff; }
 .highlight { position: absolute; border: 3px solid #ff7a00; background: #ff7a0022; border-radius: 4px; }
+.scan { display: flex; flex-direction: column; gap: 12px; }
+.shoot { min-height: 34vh; font-size: 1.4rem; }
+.scan video { width: 100%; max-height: 45vh; border-radius: 6px; background: #000; object-fit: contain; }
+.attempts { border-collapse: collapse; font-size: 0.8rem; }
+.attempts td, .attempts th { border: 1px solid #3a4a70; padding: 4px 6px; text-align: left; }
+.page img { width: 100%; display: block; border-radius: 6px; }
 .log { padding: 0; list-style: none; font-size: 0.85rem; }
 .log h2 { font-size: 1rem; margin: 0 0 6px; }
 .log ul { padding: 0; margin: 0; list-style: none; }

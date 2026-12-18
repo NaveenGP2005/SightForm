@@ -77,6 +77,8 @@ test('fills the sample form offline and sends nothing after sealing', async ({ p
   // A whole new form can be started with the network off.
   await context.setOffline(true);
   await page.reload();
+  // A fresh load lifts the old seal, so a later load can pick up a new version.
+  await expect.poll(() => page.evaluate(async () => !(await caches.match('/__sealed')))).toBe(true);
   await page.getByRole('button', { name: 'Try it by typing' }).click();
   await expect(page.locator('main[data-turn="1"]')).toBeVisible();
   expect(errors).toEqual([]);

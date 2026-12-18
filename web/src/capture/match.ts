@@ -3,15 +3,17 @@
  * everything? First a rough comparison of thumbnails, then confirmation by
  * finding many small pieces of the blank form in the photo.
  */
-import { apply, homography, rotateQuad, type Mat3, type Pt, type Quad } from './geometry';
-import { flatten, shrink, warp, type Gray } from './image';
+import { apply, homography, multiply, rotateQuad, type Mat3, type Pt, type Quad } from './geometry';
+import { flatten, shrink, warp, whitenOffPaper, type Gray } from './image';
 
 const THUMB = { width: 207, height: 292 };
 const PATCH = 48;
 const SEARCH = 30;
 
 export type Anchor = { x: number; y: number; patch: Float32Array; detail: number };
-export type Template = { page: Gray; thumb: Float32Array; anchors: Anchor[] };
+/** How much ink each row and each column holds. */
+type Profiles = { rows: Float32Array; cols: Float32Array };
+export type Template = { page: Gray; thumb: Float32Array; profiles: Profiles; anchors: Anchor[] };
 
 /** Zero-mean, unit-length, so that a dot product is a correlation. */
 function normalise(values: Float32Array): Float32Array {
@@ -32,7 +34,7 @@ const dot = (a: Float32Array, b: Float32Array) => {
 };
 
 /** Blurred ink amount: tolerant of small misalignment. */
-function inkMap(page: Gray): Float32Array {
+function blurredInk(page: Gray): Float32Array {
   const { width, height, data } = page;
   const out = new Float32Array(data.length);
   for (let y = 0; y < height; y++) {
@@ -45,7 +47,54 @@ function inkMap(page: Gray): Float32Array {
       out[y * width + x] = sum / n;
     }
   }
-  return normalise(out);
+  return out;
+}
+
+const inkMap = (page: Gray) => normalise(blurredInk(page));
+
+/** Outer share of each side left out, where the table may show past the paper. */
+const PROFILE_MARGIN = 0.02;
+
+function profiles(ink: Float32Array): Profiles {
+  const { width, height } = THUMB;
+  const rows = new Float32Array(height);
+  const cols = new Float32Array(width);
+  const mx = Math.ceil(width * PROFILE_MARGIN);
+  const my = Math.ceil(height * PROFILE_MARGIN);
+  for (let y = my; y < height - my; y++) {
+    for (let x = mx; x < width - mx; x++) {
+      const v = ink[y * width + x]!;
+      rows[y] = rows[y]! + v / width;
+      cols[x] = cols[x]! + v / height;
+    }
+  }
+  return { rows, cols };
+}
+
+/**
+ * Printers shrink and shift what they print. Finds the scale and offset that
+ * place the form's rows (or columns) of ink on those seen on the paper.
+ */
+function fitAxis(form: Float32Array, seen: Float32Array): { scale: number; offset: number } {
+  const n = form.length;
+  const skip = Math.ceil(n * PROFILE_MARGIN);
+  const expected = normalise(form.slice(skip, n - skip));
+  const sample = new Float32Array(expected.length);
+  let best = { scale: 1, offset: 0, score: -Infinity };
+  for (let step = -25; step <= 14; step++) {
+    const scale = 1 + step * 0.006;
+    for (let shift = -Math.round(n * 0.08); shift <= n * 0.08; shift++) {
+      const offset = (n / 2) * (1 - scale) + shift;
+      for (let i = 0; i < sample.length; i++) {
+        const at = scale * (i + skip + 0.5) + offset - 0.5;
+        const a = Math.floor(at);
+        sample[i] = a < 0 || a >= n - 1 ? 0 : seen[a]! + (seen[a + 1]! - seen[a]!) * (at - a);
+      }
+      const score = dot(normalise(sample), expected);
+      if (score > best.score) best = { scale, offset, score };
+    }
+  }
+  return best;
 }
 
 export function cut(image: Gray, x: number, y: number, size = PATCH, step = 1): Float32Array {
@@ -108,7 +157,8 @@ function findAnchors(page: Gray): Anchor[] {
 export function prepareTemplate(page: Gray): Template {
   const half = shrink(page, THUMB.height * 2).image;
   const thumb = flatten(warp(half, scaleTo(half), THUMB.width, THUMB.height));
-  return { page, thumb: inkMap(thumb), anchors: findAnchors(page) };
+  const ink = blurredInk(thumb);
+  return { page, profiles: profiles(ink), thumb: normalise(ink), anchors: findAnchors(page) };
 }
 
 const scaleTo = (image: Gray): Mat3 => [image.width / THUMB.width, 0, 0, 0, image.height / THUMB.height, 0, 0, 0, 1];
@@ -117,16 +167,30 @@ export const corners = (width: number, height: number): Quad => [
   { x: 0, y: 0 }, { x: width, y: 0 }, { x: width, y: height }, { x: 0, y: height },
 ];
 
-/** Tries all four ways up. `quad` is the paper's outline in the photo. */
-export function findOrientation(photo: Gray, quad: Quad, template: Template): { quad: Quad; score: number } {
+/**
+ * Tries all four ways up. `paper` is the sheet's outline in the photo; the result
+ * is where the form's own page lies, which differs if it was printed scaled.
+ */
+export function findOrientation(photo: Gray, paper: Quad, template: Template): { quad: Quad; score: number } {
   const { image, scale } = shrink(photo, 800);
-  const small = quad.map((p) => ({ x: p.x / scale, y: p.y / scale })) as Quad;
-  let best = { quad, score: -1 };
+  const small = paper.map((p) => ({ x: p.x / scale, y: p.y / scale })) as Quad;
+  const view = (h: Mat3) => whitenOffPaper(flatten(warp(image, h, THUMB.width, THUMB.height)), h, small);
+  let best = { quad: paper, score: -1 };
   for (let k = 0; k < 4; k++) {
     const h = homography(corners(THUMB.width, THUMB.height), rotateQuad(small, k));
     if (!h) continue;
-    const score = dot(inkMap(flatten(warp(image, h, THUMB.width, THUMB.height))), template.thumb);
-    if (score > best.score) best = { quad: rotateQuad(quad, k), score };
+    const seen = profiles(blurredInk(view(h)));
+    const x = fitAxis(template.profiles.cols, seen.cols);
+    const y = fitAxis(template.profiles.rows, seen.rows);
+    for (const placed of [h, multiply(h, [x.scale, 0, x.offset, 0, y.scale, y.offset, 0, 0, 1])]) {
+      const score = dot(inkMap(view(placed)), template.thumb);
+      if (score <= best.score) continue;
+      const quad = corners(THUMB.width, THUMB.height).map((c) => {
+        const p = apply(placed, c.x, c.y);
+        return { x: p.x * scale, y: p.y * scale };
+      }) as Quad;
+      best = { quad, score };
+    }
   }
   return best;
 }

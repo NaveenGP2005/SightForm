@@ -1,5 +1,5 @@
 /** Grey images and the few pixel operations capture needs. */
-import { apply, type Mat3 } from './geometry';
+import { apply, inside, type Mat3, type Quad } from './geometry';
 
 export type Gray = { width: number; height: number; data: Uint8Array };
 
@@ -151,4 +151,26 @@ export function otsu(image: Gray): { threshold: number; contrast: number; bright
     if (score > best.score) best = { score, threshold: t, contrast: gap };
   }
   return { threshold: best.threshold, contrast: best.contrast, brightness: sum / total };
+}
+
+/**
+ * The form's page can reach past the paper (a shifted print), where the table
+ * would look like a thick black stripe. Paints everything off the paper white.
+ * `toPhoto` maps pixels of `page` to the picture that `paper` outlines.
+ */
+export function whitenOffPaper(page: Gray, toPhoto: Mat3, paper: Quad): Gray {
+  const { width, height } = page;
+  // Pull the outline in a little, so the blurred edge of the sheet goes too.
+  const cx = paper.reduce((n, p) => n + p.x, 0) / 4;
+  const cy = paper.reduce((n, p) => n + p.y, 0) / 4;
+  const sheet = paper.map((p) => ({ x: p.x + (cx - p.x) * 0.012, y: p.y + (cy - p.y) * 0.012 })) as Quad;
+  const on = (x: number, y: number) => {
+    const p = apply(toPhoto, x, y);
+    return inside(sheet, p.x, p.y);
+  };
+  if (on(0, 0) && on(width, 0) && on(width, height) && on(0, height)) return page;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) if (!on(x + 0.5, y + 0.5)) page.data[y * width + x] = 255;
+  }
+  return page;
 }

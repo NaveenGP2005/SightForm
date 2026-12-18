@@ -133,6 +133,21 @@ function driftAlong(page: Gray, template: Gray, area: Area, dx: number): (x: num
   };
 }
 
+/** The outer strip that is not checked for writing. */
+const edge = (width: number, height: number) => ({ x: Math.round(width * 0.03), y: Math.round(height * 0.025) });
+
+/** Whitens the unchecked strip, so a kept image holds only what was checked. */
+export function clearEdges(page: Gray): Gray {
+  const { width, height } = page;
+  const { x: mx, y: my } = edge(width, height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (x < mx || y < my || x >= width - mx || y >= height - my) page.data[y * width + x] = 255;
+    }
+  }
+  return page;
+}
+
 /** `page` is the straightened, shadow-free photo at the template's size. */
 export function checkBlank(page: Gray, template: Gray, blueprint: Blueprint): BlankReport {
   const { width, height } = template;
@@ -163,8 +178,7 @@ export function checkBlank(page: Gray, template: Gray, blueprint: Blueprint): Bl
 
   // Anywhere else on the page: notes in the margin, the date line, and so on.
   const printed = printedMask(template, 12);
-  const marginX = Math.round(width * 0.03);
-  const marginY = Math.round(height * 0.025);
+  const { x: marginX, y: marginY } = edge(width, height);
   const extraInk = markSize(
     width,
     marginX, marginY, width - marginX, height - marginY,
