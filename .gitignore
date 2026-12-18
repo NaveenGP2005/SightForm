@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.env
+.env.*
+*.log
+test-results/
+playwright-report/
+# downloaded by `npm run assets` (large, re-creatable)
+web/public/models/
+web/public/ort/
+# generated test audio
+web/tests/e2e/.audio/
+.claude/settings.local.json

@@ -1,0 +1,42 @@
+{
+  "name": "sightform-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "serve": "tsx scripts/serve.ts",
+    "start": "vite build && tsx scripts/serve.ts",
+    "assets": "tsx scripts/fetch-assets.ts",
+    "form": "tsx scripts/make-form.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src scripts tests",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@cedar-policy/cedar-wasm": "^4.16.0",
+    "@huggingface/transformers": "^4.3.2",
+    "pdf-lib": "^1.17.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "eslint": "^9.39.5",
+    "fake-indexeddb": "^6.2.9",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}
