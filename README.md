@@ -4,7 +4,7 @@
 
 Fill a paper form by voice. It is built for Dadi, 74, with low vision, who missed the 30 November life certificate deadline and now has a paper form she cannot read.
 
-Point the phone at the form. Beeps guide it into place. The app asks each question aloud, warns about boxes that would cost money, and makes a filled PDF, with nothing she says leaving the phone.
+Point the phone at the form. Beeps guide it into place. The app asks each question aloud, warns about boxes that would cost money, and makes a filled PDF, with nothing she says leaving the phone. After she prints it, the app guides her finger or pen to the signature box.
 
 The bank, the person and the form in this repo are fictional.
 
@@ -54,6 +54,7 @@ A form is read once. The next person with the same form gets the stored blueprin
 | Voice interview, trap warning, Cedar rules, filled PDF, offline | Working; tested in real Chrome with the network off |
 | Camera guidance, auto-capture, straightening, blank-form check | Working; tested on generated photos and tried on an Android phone with the sample form |
 | Reading a form the app has never seen | Working end to end on a laptop, with **stored stand-in answers** in place of AWS |
+| Sharing the PDF, and guiding a finger or pen to the signature box | Working in real Chrome on generated video; **not yet tried on a phone** |
 | Textract, Nova, Ergo, Polly, deployment | Code and template written; **not yet run against AWS** |
 
 The stand-in answers in `functions/recorded/sample/` were built from the sample form's layout. They are not recordings of AWS output.
@@ -109,6 +110,8 @@ Print [samples/life-certificate.pdf](samples/life-certificate.pdf), put it on a 
 
 Every name is read back letter by letter. If it was heard wrong, say "no" and spell it with words, like "N for Nagpur, A for apple". Speech recognition often gets Indian names wrong from the sound alone, and gets spelled words far more reliably.
 
+**Signing.** Print the saved PDF, put it on a dark cloth and press **Help me sign** (or **Help me sign a printed form** on the start screen, any time later). Hold the phone over the whole page with the other hand away, then reach in from below with one finger or the tip of an ordinary pen. The app says how far to move, and when you are where the signature starts. With a finger: keep it there, put the phone down, and sign beside it.
+
 - `?typed` answers a scanned form by keyboard.
 - `?capturetest` scans repeatedly and shows the measurements of each attempt.
 - `?speechtest` measures speech recognition speed and accuracy on this device.
@@ -129,7 +132,7 @@ npm run build && npm run e2e   # real Chrome; the voice tests need Windows
 ## Not done yet
 
 - Hindi and Kannada: questions are asked and answered in English.
-- Guiding the pen to the signature box.
+- Filling the answers onto the original paper: the answers are in the PDF, which needs printing.
 
 ## Credits
 

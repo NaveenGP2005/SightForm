@@ -18,7 +18,8 @@ A web app for the phone she already has:
 2. **AWS reads the empty form, once** per layout: where each blank is, what to ask, and which tick boxes are traps.
 3. **The phone asks her**, aloud. She answers aloud. Names are read back letter by letter.
 4. **Cedar rules decide** what may be written. A paid add-on cannot be ticked without a warning and two separate yeses.
-5. **A filled PDF** is made on the phone, ready to print and sign.
+5. **A filled PDF** is made on the phone, to print or share.
+6. **The phone guides her hand to the signature box.** She reaches over the printed page with a finger or an ordinary pen and hears how far to move. She signs; the app never does.
 
 Once the form is loaded, it works with the network off.
 
@@ -37,7 +38,7 @@ The cloud is good at reading forms and has no business hearing her answers. So t
 
 ### What it does not do yet
 
-English only. A new form with black handwriting outside its boxes and lines cannot be told from a blank one on the phone; Textract catches it and the image is deleted. The sample bank and form are fictional.
+English only. The answers go into a PDF, so it has to be printed. A new form with black handwriting outside its boxes and lines cannot be told from a blank one on the phone; Textract catches it and the image is deleted. The sample bank and form are fictional.
 
 ### Live link and code
 
