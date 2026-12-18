@@ -41,7 +41,7 @@ function printedMask(template: Gray, radius: number): Uint8Array {
 }
 
 /** Total size of the ink marks in an area, ignoring specks of noise. */
-function markSize(
+export function markSize(
   width: number,
   left: number, top: number, right: number, bottom: number,
   isInk: (x: number, y: number) => boolean,

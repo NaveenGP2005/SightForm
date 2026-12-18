@@ -7,6 +7,9 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
+import { PNG } from 'pngjs';
+import { fromRgba } from '../src/capture/image';
+import { pageSignature } from '../src/capture/newform';
 import type { Blueprint, Box, Clause, Field } from '../src/types';
 
 const WIDTH = 1654;
@@ -138,11 +141,12 @@ const clauses: Clause[] = [{
   ),
 }];
 
+const decoded = PNG.sync.read(png);
 const blueprint: Blueprint = {
   layoutId: 'winterfield-life-certificate-v1',
   formTitle: 'Life Certificate and Pension Resumption Request',
   page: { widthPx: WIDTH, heightPx: HEIGHT },
-  templateSignature: 'fixture',
+  templateSignature: pageSignature(fromRgba(decoded.data, decoded.width, decoded.height)),
   auditStatus: 'ok',
   fields,
   clauses,

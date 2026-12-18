@@ -121,7 +121,7 @@ export function sharpness(image: Gray, x: number, y: number, size = PATCH): numb
 }
 
 /** Corner-like spots of the blank form that can only line up one way. */
-function findAnchors(page: Gray): Anchor[] {
+export function findAnchors(page: Gray): Anchor[] {
   const { width, height, data } = page;
   const cols = 6;
   const rows = 9;

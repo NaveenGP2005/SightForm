@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 import { apply, homography, type Pt, type Quad } from '../src/capture/geometry';
-import { createGray, fromRgba, type Gray } from '../src/capture/image';
+import { createGray, fromRgba, resize, type Gray } from '../src/capture/image';
 import { corners } from '../src/capture/match';
 import type { Blueprint } from '../src/types';
 
@@ -137,3 +137,20 @@ export const boxOf = (blueprint: Blueprint, id: string) => {
   const { widthPx: w, heightPx: h } = blueprint.page;
   return { x: box.x * w, y: box.y * h, w: box.w * w, h: box.h * h };
 };
+
+/** The form as a printer might put it on the paper: scaled and off-centre. */
+export function printed(page: Gray, scale: number, dx: number, dy: number): Gray {
+  const small = resize(page, Math.round(page.width * scale), Math.round(page.height * scale));
+  const out = createGray(page.width, page.height);
+  out.data.fill(255);
+  const left = Math.round((page.width - small.width) / 2) + dx;
+  const top = Math.round((page.height - small.height) / 2) + dy;
+  for (let y = 0; y < small.height; y++) {
+    for (let x = 0; x < small.width; x++) {
+      const u = x + left;
+      const v = y + top;
+      if (u >= 0 && v >= 0 && u < out.width && v < out.height) out.data[v * out.width + u] = small.data[y * small.width + x]!;
+    }
+  }
+  return out;
+}

@@ -2,9 +2,10 @@
 import type { Blueprint } from '../types';
 import { checkBlank, clearEdges, type BlankReport } from './blank';
 import { detectPage } from './detect';
-import { homography, multiply, type Quad } from './geometry';
+import { distance, homography, multiply, rotateQuad, type Quad } from './geometry';
 import { flatten, shrink, warp, whitenOffPaper, type Gray } from './image';
 import { align, corners, findOrientation, sharpness, type Template } from './match';
+import { checkNewBlank, clearBorder, crispness, forOrientation, pageSignature, uprightScore, type NewReport } from './newform';
 
 export type CaptureStatus =
   /** No whole sheet of paper in the photo. */
@@ -77,4 +78,48 @@ export function processPhoto(photo: Gray, template: Template, blueprint: Bluepri
 
   const report = checkBlank(page, template.page, blueprint);
   return result(report.blank ? 'blank' : 'written', { page: clearEdges(page, template.page), report, score, anchors: inliers, sharp });
+}
+
+/** The size a new form is straightened to: A4 at about 200 dots per inch. */
+export const NEW_PAGE = { width: 1654, height: 2339 };
+/**
+ * On generated photos a sharp page measures about 0.1 and a clearly blurred one
+ * under 0.015; below this it is retaken, so that AWS can still read the print.
+ */
+export const MIN_CRISPNESS = 0.02;
+
+export type NewPageResult =
+  | { status: 'no_page' | 'blurry'; sharp: number }
+  | { status: 'blank' | 'written'; sharp: number; page: Gray; report: NewReport; signature: string };
+
+/**
+ * Straightens a page there is no template for. `blueness`, if given, is the
+ * photo showing how much bluer than red each pixel is.
+ */
+export function processNewPhoto(photo: Gray, white: Gray = photo, blueness?: Gray): NewPageResult {
+  const outline = findPaper(white);
+  if (!outline) return { status: 'no_page', sharp: 0 };
+  // Forms are taller than wide: if the sheet lies sideways, turn it.
+  const across = distance(outline[0], outline[1]) + distance(outline[3], outline[2]);
+  const down = distance(outline[0], outline[3]) + distance(outline[1], outline[2]);
+  let turned: Quad = across > down ? rotateQuad(outline, 1) : outline;
+
+  const { width, height } = NEW_PAGE;
+  const straighten = (quad: Quad) => {
+    const toPhoto = homography(corners(width, height), quad);
+    return toPhoto && { toPhoto, page: whitenOffPaper(flatten(warp(photo, toPhoto, width, height)), toPhoto, outline) };
+  };
+  let flat = straighten(turned);
+  if (flat && uprightScore(forOrientation(flat.page)) < 0) {
+    turned = rotateQuad(turned, 2);
+    flat = straighten(turned);
+  }
+  if (!flat) return { status: 'no_page', sharp: 0 };
+
+  const sharp = crispness(flat.page);
+  if (sharp < MIN_CRISPNESS) return { status: 'blurry', sharp };
+
+  const report = checkNewBlank(flat.page, blueness && warp(blueness, flat.toPhoto, width, height));
+  const page = clearBorder(flat.page);
+  return { status: report.blank ? 'blank' : 'written', sharp, page, report, signature: pageSignature(page) };
 }
