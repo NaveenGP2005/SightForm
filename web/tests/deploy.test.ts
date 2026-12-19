@@ -4,9 +4,15 @@ import { describe, expect, it } from 'vitest';
 import { HEADERS } from '../scripts/serve';
 
 const file = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const template = file('../../infra/template.yaml');
+const template = file('../../infra/site.yaml');
+const amplify = file('../../infra/deploy-site.sh').replace(/\r/g, '').replace(/\\"/g, '"');
 
-describe('the AWS template', () => {
+describe('the AWS website', () => {
+  it.each(Object.entries(HEADERS))('on Amplify sends %s as the local server does', (name, value) => {
+    const quoted = name === 'Content-Security-Policy' ? `"${value}"` : value;
+    expect(amplify).toContain(`- key: ${name}\n        value: ${quoted}\n`);
+  });
+
   it.each(Object.entries(HEADERS))('sends %s as the local server does', (name, value) => {
     if (name === 'Content-Security-Policy') expect(template).toContain(`ContentSecurityPolicy: "${value}"`);
     else if (name === 'Referrer-Policy') expect(template).toContain(`ReferrerPolicy: ${value}`);

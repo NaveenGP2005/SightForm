@@ -3,6 +3,7 @@
  * `worker` does the slow compile, because a request may only take 30 seconds.
  */
 import { InvokeCommand, LambdaClient } from '@aws-sdk/client-lambda';
+import { SendMessageCommand, SQSClient } from '@aws-sdk/client-sqs';
 import { live } from './aws';
 import { awsStore } from './aws-store';
 import { handle, runJob } from './handler';
@@ -20,10 +21,16 @@ function setUp() {
   if (ready) return ready;
   const { store, takeCompile } = awsStore(env('TABLE'), env('BUCKET'));
   const lambda = new LambdaClient({});
+  const sqs = new SQSClient({});
   const deps: Deps = {
     store,
     ...live(),
     startJob: async (jobId, templateSignature) => {
+      // A queue means the server reads the form; otherwise the worker Lambda does.
+      if (process.env.QUEUE_URL) {
+        await sqs.send(new SendMessageCommand({ QueueUrl: process.env.QUEUE_URL, MessageBody: JSON.stringify({ jobId, templateSignature }) }));
+        return;
+      }
       await lambda.send(
         new InvokeCommand({
           FunctionName: env('WORKER'),

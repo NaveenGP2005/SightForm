@@ -1,0 +1,127 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  SIGHTFORM, the server that reads blank forms when the account may not use
+  Textract or Bedrock. It takes pages from the queue, reads them with
+  Rekognition, asks an open model (through Strands Agents) for the questions and
+  the trap audit, and records them with Polly. Nothing can connect to it.
+
+Parameters:
+  TableName: { Type: String }
+  BucketName: { Type: String }
+  QueueUrl: { Type: String }
+  QueueArn: { Type: String }
+  Model:
+    Type: String
+    Default: qwen3.5:4b
+    Description: The Ollama model that writes the questions and audits the tick boxes.
+  InstanceType:
+    Type: String
+    Default: m7i-flex.large
+  Hours:
+    Type: Number
+    Default: 30
+    Description: Cost guard. The server switches itself off this long after starting.
+  Image:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Resources:
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - { Effect: Allow, Principal: { Service: ec2.amazonaws.com }, Action: sts:AssumeRole }
+      # Lets the owner run commands on it without opening any port.
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: read-forms
+          PolicyDocument:
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:Scan, dynamodb:UpdateItem]
+                Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${TableName}
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+                Resource: !Sub arn:${AWS::Partition}:s3:::${BucketName}/*
+              # So that a missing object is reported as missing, not as forbidden.
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !Sub arn:${AWS::Partition}:s3:::${BucketName}
+              - Effect: Allow
+                Action: [sqs:ReceiveMessage, sqs:DeleteMessage]
+                Resource: !Ref QueueArn
+              - Effect: Allow
+                Action: [rekognition:DetectText, polly:SynthesizeSpeech]
+                Resource: '*'
+
+  Profile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref Role]
+
+  NoEntry:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: SIGHTFORM form reader. No incoming connections.
+
+  Server:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Image
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref Profile
+      SecurityGroupIds: [!GetAtt NoEntry.GroupId]
+      InstanceInitiatedShutdownBehavior: stop
+      MetadataOptions: { HttpTokens: required }
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: { VolumeSize: 40, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true }
+      Tags:
+        - { Key: Name, Value: sightform-reader }
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          shutdown -h +$((${Hours} * 60))
+          dnf install -y nodejs22 zstd
+          curl -fsSL https://ollama.com/install.sh | sh
+          mkdir -p /etc/systemd/system/ollama.service.d
+          cat > /etc/systemd/system/ollama.service.d/sightform.conf <<'END'
+          [Service]
+          Environment=OLLAMA_KEEP_ALIVE=-1
+          Environment=OLLAMA_CONTEXT_LENGTH=12288
+          END
+          systemctl daemon-reload
+          systemctl enable --now ollama
+          systemctl restart ollama
+          cat > /etc/sightform.env <<END
+          AWS_REGION=${AWS::Region}
+          TABLE=${TableName}
+          BUCKET=${BucketName}
+          QUEUE_URL=${QueueUrl}
+          OLLAMA_MODEL=${Model}
+          END
+          cat > /etc/systemd/system/sightform.service <<'END'
+          [Unit]
+          Description=SIGHTFORM form reader
+          After=network-online.target ollama.service
+          [Service]
+          EnvironmentFile=/etc/sightform.env
+          # Always the code last uploaded: "systemctl restart sightform" updates it.
+          ExecStartPre=/bin/sh -c 'aws s3 cp "s3://$BUCKET/code/worker.tar.gz" /tmp/worker.tar.gz && rm -rf /opt/sightform && mkdir -p /opt/sightform && tar -xzf /tmp/worker.tar.gz -C /opt/sightform'
+          ExecStart=/bin/sh -c 'exec "$(command -v node-22 || command -v node)" /opt/sightform/blueprint/server.mjs'
+          Restart=always
+          RestartSec=10
+          [Install]
+          WantedBy=multi-user.target
+          END
+          for i in $(seq 1 30); do ollama list && break; sleep 2; done
+          HOME=/root ollama pull ${Model}
+          systemctl daemon-reload
+          systemctl enable --now sightform
+
+Outputs:
+  InstanceId:
+    Value: !Ref Server
