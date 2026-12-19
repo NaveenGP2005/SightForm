@@ -54,6 +54,7 @@ The server cannot tell handwriting from print, so no other phone gets a new page
 cd functions
 TABLE=<TableName> BUCKET=<BucketName> npm run review               # saves the waiting pages to look at
 TABLE=<TableName> BUCKET=<BucketName> npm run review -- <layoutId> # shares one
+TABLE=<TableName> BUCKET=<BucketName> npm run review -- --remove <layoutId> # deletes one with writing on it
 ```
 
 ## With Textract and Bedrock instead

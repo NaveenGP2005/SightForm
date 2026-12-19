@@ -69,9 +69,10 @@ Twelve short clauses, six of them traps (`functions/shared/trap-set.json`), run 
 | Model | Correct | Traps missed | False alarms |
 |---|---|---|---|
 | Qwen 3.5 2B (used) | 12/12 | none | none |
+| Qwen 3.5 2B + printed-word rule | 12/12 | none | none |
 | Qwen 3.5 4B | no usable answer: it twice stated a price the form does not print, so the answer was rejected | | |
 
-The set is small and was written by us, so read this as a sanity check, not a measure of accuracy. The printed-word rule that backs up the model was written with these clauses in view, so its score on them would mean nothing and is not shown.
+The set is small and was written by us, so read this as a sanity check, not a measure of accuracy. The printed-word rule that backs up the model was written with these clauses in view, so the second row is not independent evidence for the rule.
 
 ## Privacy, as built
 

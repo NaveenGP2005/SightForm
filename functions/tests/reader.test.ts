@@ -66,6 +66,7 @@ describe('reading a page in strips', () => {
   it('mends what is often misread', () => {
     expect(tidy('Cover, $1,499 a year')).toBe('Cover, ₹1,499 a year');
     expect(tidy('Mobile number* #')).toBe('Mobile number *');
+    expect(tidy('| declare that | am alive')).toBe('I declare that I am alive');
     expect(tidy('PPO number (12 digits) * *')).toBe('PPO number (12 digits) *');
   });
 });

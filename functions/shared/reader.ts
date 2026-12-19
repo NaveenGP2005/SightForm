@@ -47,6 +47,7 @@ const inside = (b: Box, outer: Box) => {
 export function tidy(text: string): string {
   return text
     .replace(/\$(?=\s?\d)/g, '₹') // no Indian form prices things in dollars
+    .replace(/(^|\s)\|(?=\s[a-z])/g, '$1I') // a lone capital I read as a bar
     .replace(/\*[\s*#]*$/, '*') // a stray mark read beside the asterisk
     .replace(/\s*\*$/, ' *')
     .replace(/\s+/g, ' ')
