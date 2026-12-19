@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { Blueprint, Clause, Field } from '../../web/src/types';
 import { checkClauses, checkQuestions, type Question } from '../shared/checks';
-import { addPrintedTraps, printedFacts } from '../shared/printed';
+import { addPrintedTraps, printedFacts, shortName, unasked } from '../shared/printed';
 import { askJson } from '../shared/llm';
 import { hasHandwriting, readLayout, type Found } from '../shared/textract';
 import { imageSize } from './image';
@@ -34,14 +34,18 @@ export async function compile(image: Uint8Array, templateSignature: string, deps
   if (!layout.fields.some((f) => f.kind !== 'signature')) throw new Refused('no_fields');
 
   const asked = layout.fields.map((f) => ({ id: f.id, label: f.label, type: f.kind }));
-  const written = await askJson(
-    deps.writer,
-    prompt('questions'),
-    JSON.stringify({ title: layout.title, fields: asked }),
-    (v) => checkQuestions(v, layout.fields),
-  );
+  // Only blanks need a model's words: a tick box is read as printed, and nobody is asked to sign aloud.
+  const blanks = layout.fields.filter((f) => f.kind === 'blank');
+  const written = blanks.length
+    ? await askJson(
+        deps.writer,
+        prompt('questions'),
+        JSON.stringify({ title: layout.title, fields: asked.filter((f) => f.type === 'blank') }),
+        (v) => checkQuestions(v, blanks),
+      )
+    : [];
   if (!written) throw new Error('could not write the questions');
-  const questions = printedFacts(layout.fields, written);
+  const questions = printedFacts(layout.fields, layout.fields.map((f) => written.find((q) => q.id === f.id) ?? unasked(f)));
 
   const tickBoxes = asked.filter((f) => f.type === 'checkbox');
   const audited: Clause[] | null = tickBoxes.length
@@ -67,7 +71,7 @@ export async function compile(image: Uint8Array, templateSignature: string, deps
     const rules = validation(found, question);
     return {
       id: found.id,
-      labelEn: question.labelEn,
+      labelEn: question.labelEn || shortName(found.label),
       kind,
       box: found.box,
       labelBox: found.labelBox,

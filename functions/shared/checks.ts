@@ -48,7 +48,8 @@ export function checkQuestions(value: unknown, fields: Found[]): Question[] {
       kind: oneOf(item.kind, KINDS, `${field.id}.kind`),
       piiCategory: oneOf(item.piiCategory, PII, `${field.id}.piiCategory`),
       required: item.required === true,
-      labelEn: text(item.labelEn, `${field.id}.labelEn`, 60),
+      // Left empty when unusable: the printed label then names the field.
+      labelEn: typeof item.labelEn === 'string' && item.labelEn.trim().length <= 60 ? item.labelEn.trim() : '',
       questions: { 'en-IN': asked, 'hi-IN': hindi(item.questionHi, asked, `${field.id}.questionHi`) },
     };
   });

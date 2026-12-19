@@ -25,12 +25,15 @@ Once the form is loaded, it works with the network off.
 
 ### Where AWS fits
 
-- **Textract** finds labels, blanks and tick boxes on the blank page.
-- **Bedrock Nova 2 Lite** turns labels into plain questions.
-- **Bedrock Ergo** audits the tick boxes for traps. [Score from `npm run score`: Ergo __/12, Nova __/12.]
+- **Amplify Hosting** serves the app and, on the same address, the API.
+- **API Gateway, Lambda, SQS, DynamoDB and S3** take in a new blank page and keep one blueprint per layout, so the next person with that form uploads nothing.
+- **EC2** runs the form reader, with no open ports.
+- **Rekognition** reads the words on the page. The blanks and tick boxes come from our own line finder, the same one the phone uses.
+- **Strands Agents**, AWS's open-source agent toolkit, asks an open model (Qwen 3.5 2B on the same server) for plain questions and an audit of the tick boxes. On our 12-clause test it got 12 of 12.
 - **Polly** (Kajal) speaks the form's questions and warnings.
 - **Cedar**, AWS's open-source policy language, runs in the browser and gates every fill and tick.
-- **Lambda, API Gateway, DynamoDB, S3 and CloudFront** serve the app and keep one blueprint per layout, so the second person with the same form uploads nothing.
+
+We built this for Textract and Bedrock first. Our new AWS account was refused both, and CloudFront, while it awaited verification, so we rebuilt those parts around what it could use. The Textract and Bedrock code is in the repository and has never run.
 
 ### The design choice we care about
 
@@ -38,11 +41,11 @@ The cloud is good at reading forms and has no business hearing her answers. So t
 
 ### What it does not do yet
 
-English only. The answers go into a PDF, so it has to be printed. A new form with black handwriting outside its boxes and lines cannot be told from a blank one on the phone; Textract catches it and the image is deleted. The sample bank and form are fictional.
+English only. The answers go into a PDF, so it has to be printed. A new form with black handwriting outside its boxes and lines cannot be told from a blank one, by the phone or by Rekognition, so a newly read page is not given to anyone else until a person has looked at it. Reading a new form takes several minutes on our small server. The sample bank and form are fictional.
 
 ### Live link and code
 
-- App: [CloudFront URL]
+- App: https://main.dvi11hj1p9fcm.amplifyapp.com
 - Code: https://github.com/NaveenGP2005/SightForm
 - Video: [YouTube URL]
 

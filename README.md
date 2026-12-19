@@ -41,7 +41,7 @@ A form is read once. The next person with the same form gets the stored blueprin
 | AWS | What it does here |
 |---|---|
 | Rekognition `DetectText` | Reads the words on the empty page. The blanks and tick boxes come from the same line finder the phone uses |
-| [Strands Agents](https://strandsagents.com/) (AWS open source) on EC2, running Qwen 3.5 4B through Ollama | Turns each label into a plain spoken question and audits the tick boxes for paid add-ons, waivers and data sharing |
+| [Strands Agents](https://strandsagents.com/) (AWS open source) on EC2, running Qwen 3.5 2B through Ollama | Turns each label into a plain spoken question and audits the tick boxes for paid add-ons, waivers and data sharing |
 | Polly (Kajal) | Records the questions and warnings about the form |
 | Amplify Hosting, API Gateway, Lambda, SQS, DynamoDB, S3 | Serve the app and hand new forms to the server ([infra/](infra/)) |
 | [Cedar](https://www.cedarpolicy.com/) (AWS open source) | Decides, on the phone, what may be written or ticked ([policies/](policies/)) |
@@ -64,7 +64,14 @@ What the print settles is not left to the model: asterisks decide what is requir
 
 ### Trap audit score
 
-Twelve short clauses, six of them traps (`functions/shared/trap-set.json`). Not yet run; `npm run score` in `functions/` prints the table that belongs here.
+Twelve short clauses, six of them traps (`functions/shared/trap-set.json`), run on the server itself (`node scripts/score.mjs`):
+
+| Model | Correct | Traps missed | False alarms |
+|---|---|---|---|
+| Qwen 3.5 2B (used) | 12/12 | none | none |
+| Qwen 3.5 4B | no usable answer: it twice stated a price the form does not print, so the answer was rejected | | |
+
+The set is small and was written by us, so read this as a sanity check, not a measure of accuracy. The printed-word rule that backs up the model was written with these clauses in view, so its score on them would mean nothing and is not shown.
 
 ## Privacy, as built
 

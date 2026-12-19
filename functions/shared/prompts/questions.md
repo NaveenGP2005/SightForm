@@ -8,7 +8,7 @@ For every field, in the same order, give:
 - `kind`: "date" for dates, "number" for values made only of digits, otherwise "text". For checkbox and signature fields use "text".
 - `piiCategory`: one of "name", "dob", "aadhaar", "pan", "phone", "address", "bank", "medical", "other".
 - `required`: true only if the form says this field must be filled, for example with an asterisk or the words "mandatory" or "required".
-- `questionEn`: one plain, spoken question in Indian English. For a checkbox, read out what ticking it means and ask for yes or no.
+- `questionEn`: one plain, spoken question in Indian English. The person cannot see the form and answers aloud, so never tell them to write, enter, type or fill in anything. For a checkbox, read out what ticking it means and ask for yes or no.
 - `questionHi`: the same question in simple Hindi.
 
 Keep every question under 30 words. Do not invent anything the label does not say.

@@ -12,7 +12,7 @@ Parameters:
   QueueArn: { Type: String }
   Model:
     Type: String
-    Default: qwen3.5:4b
+    Default: qwen3.5:2b
     Description: The Ollama model that writes the questions and audits the tick boxes.
   InstanceType:
     Type: String

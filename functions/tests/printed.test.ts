@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Question } from '../shared/checks';
-import { printedFacts, soundsCostly } from '../shared/printed';
+import { printedFacts, shortName, soundsCostly } from '../shared/printed';
 import type { Found } from '../shared/textract';
 
 const box = { x: 0, y: 0, w: 0.1, h: 0.1 };
@@ -38,6 +38,23 @@ describe('what the print settles', () => {
       'The form says: I am alive. Say yes to tick it, or no.',
       'The form says: Send me alerts. Say yes to tick it, or skip.',
     ]);
+  });
+
+  it('asks aloud when the model says to write', () => {
+    const written = { ...guess, questions: { 'en-IN': 'Please write your name here.', 'hi-IN': 'x' } };
+    const facts = printedFacts([field('Full name of pensioner *'), field('Email (optional)'), field('Date of birth *')], [written, written, guess]);
+    expect(facts.map((f) => f.questions['en-IN'])).toEqual([
+      'What is your full name of pensioner?',
+      'What is your email? It is optional: you may say skip.',
+      'x?',
+    ]);
+  });
+
+  it('names a long tick box in a few of its own words', () => {
+    expect(shortName('Yes, enrol me in Winter Health Shield insurance, 1,499 per year, debited from my pension account. (Optional)')).toBe(
+      'Enrol me in Winter Health Shield insurance, 1,499 per year',
+    );
+    expect(shortName('Aadhaar number *')).toBe('Aadhaar number');
   });
 
   it('knows a box that costs money or a right from one that does not', () => {
