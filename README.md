@@ -56,7 +56,7 @@ What the print settles is not left to the model: asterisks decide what is requir
 |---|---|
 | Voice interview, trap warning, Cedar rules, filled PDF, offline | Working; tested in real Chrome with the network off, locally and on the deployed site |
 | Camera guidance, auto-capture, straightening, blank-form check | Working; tested on generated photos and tried on an Android phone with the sample form |
-| Reading a form the app has never seen, on AWS | Working with the sample page sent by a test script; takes several minutes on the small server. **Not yet tried with a phone photo** |
+| Reading a form the app has never seen, on AWS | Working end to end on the deployed site in real Chrome with a simulated camera: 3 to 4 minutes for the sample page, then a second phone gets it without uploading. **Not yet tried with a phone photo** |
 | Sharing the PDF, and guiding a finger or pen to the signature box | Working in real Chrome on generated video; **not yet tried on a phone** |
 | Textract, Nova, Ergo | Written, **never run**: the account was not allowed |
 

@@ -41,7 +41,7 @@ The cloud is good at reading forms and has no business hearing her answers. So t
 
 ### What it does not do yet
 
-English only. The answers go into a PDF, so it has to be printed. A new form with black handwriting outside its boxes and lines cannot be told from a blank one, by the phone or by Rekognition, so a newly read page is not given to anyone else until a person has looked at it. Reading a new form takes several minutes on our small server. The sample bank and form are fictional.
+English only. The answers go into a PDF, so it has to be printed. A new form with black handwriting outside its boxes and lines cannot be told from a blank one, by the phone or by Rekognition, so a newly read page is not given to anyone else until a person has looked at it. Reading a new form takes three to four minutes on our small server. The sample bank and form are fictional.
 
 ### Live link and code
 
