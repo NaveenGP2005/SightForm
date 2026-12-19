@@ -25,6 +25,8 @@ const deps: Deps = {
   writer: ollama(model, 3000),
   auditor: ollama(model, 2000),
   voice: live().voice!,
+  // Rekognition cannot tell handwriting from print.
+  holdForReview: true,
   startJob: async () => {
     throw new Error('this process only finishes jobs');
   },

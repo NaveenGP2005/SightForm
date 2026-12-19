@@ -9,6 +9,10 @@ export interface Store {
   layouts(): Promise<{ layoutId: string; templateSignature: string }[]>;
   blueprint(layoutId: string): Promise<Blueprint | null>;
   saveBlueprint(blueprint: Blueprint): Promise<void>;
+  /** A held page is kept from other phones until a person has looked at it. */
+  hold(layoutId: string): Promise<void>;
+  release(layoutId: string): Promise<void>;
+  isHeld(layoutId: string): Promise<boolean>;
   image(id: string): Promise<Uint8Array | null>;
   saveImage(id: string, image: Uint8Array): Promise<void>;
   deleteImage(id: string): Promise<void>;
@@ -26,6 +30,11 @@ export type Deps = {
   auditor: Model;
   /** Speaks a sentence from the blank form as MP3 (Polly). Absent: the phone speaks it. */
   voice?(text: string): Promise<Uint8Array>;
+  /**
+   * Set where the reader cannot tell handwriting from print: a newly read page
+   * might hold someone's writing, so no other phone gets it before review.
+   */
+  holdForReview?: boolean;
   /** Runs `runJob` outside the request, so the request returns at once. */
   startJob(jobId: string, templateSignature: string): Promise<void>;
   now(): Date;

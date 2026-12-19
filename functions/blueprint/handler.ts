@@ -17,7 +17,7 @@ async function cached(signature: string, deps: Deps, within = MAX_DISTANCE): Pro
   let best: { layoutId: string; bits: number } | null = null;
   for (const { layoutId, templateSignature } of await deps.store.layouts()) {
     const bits = distance(signature, templateSignature);
-    if (bits <= within && (!best || bits < best.bits)) best = { layoutId, bits };
+    if (bits <= within && (!best || bits < best.bits) && !(await deps.store.isHeld(layoutId))) best = { layoutId, bits };
   }
   const blueprint = best && (await deps.store.blueprint(best.layoutId));
   return blueprint ? { layoutId: blueprint.layoutId, blueprint } : null;
@@ -77,6 +77,8 @@ export async function runJob(jobId: string, templateSignature: string, deps: Dep
     if (!found) {
       const blueprint = await compile(image, templateSignature, deps);
       await addVoice(blueprint, deps);
+      // Held before it is saved: there is no moment when others can get it.
+      if (deps.holdForReview) await deps.store.hold(blueprint.layoutId);
       await deps.store.saveImage(blueprint.layoutId, image);
       await deps.store.saveBlueprint(blueprint);
       found = { layoutId: blueprint.layoutId, blueprint };
@@ -104,7 +106,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   }
   const layoutId = /^\/blueprint\/(form-[0-9a-f]{12})\/image$/.exec(path)?.[1];
   if (method === 'GET' && layoutId) {
-    const image = await deps.store.image(layoutId);
+    const image = (await deps.store.isHeld(layoutId)) ? null : await deps.store.image(layoutId);
     return image ? { status: 200, contentType: imageSize(image)!.type, body: image } : refuse(404, 'no such form');
   }
   const audio = /^\/blueprint\/(form-[0-9a-f]{12})\/audio\/([a-z0-9_-]{1,80})$/.exec(path);

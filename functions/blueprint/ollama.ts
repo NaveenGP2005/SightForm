@@ -10,6 +10,10 @@ const HOST = process.env.OLLAMA_HOST ?? 'http://127.0.0.1:11434';
 /** A CPU writes a few words a second; a whole form takes minutes. */
 const TIMEOUT_MS = 8 * 60_000;
 
+/** The prompt without its requests for Hindi: half as much to write, and this model writes Hindi badly. */
+export const englishOnly = (system: string) =>
+  `${system.split('\n').filter((line) => !/`(question|explanation)Hi`/.test(line)).join('\n')}\nWrite English only. Leave out questionHi and explanationHi.`;
+
 export function ollama(modelId: string, maxTokens: number): Model {
   const model = new OpenAIModel({
     api: 'chat',
@@ -24,7 +28,7 @@ export function ollama(modelId: string, maxTokens: number): Model {
   return {
     complete: async (system, user) => {
       // A new agent each time: one form's answers must not colour the next.
-      const agent = new Agent({ model, systemPrompt: system, printer: false });
+      const agent = new Agent({ model, systemPrompt: englishOnly(system), printer: false });
       const started = Date.now();
       const reply = (await agent.invoke(user)).toString();
       console.log(`${modelId}: answered in ${Math.round((Date.now() - started) / 1000)}s, ${reply.length} characters`);

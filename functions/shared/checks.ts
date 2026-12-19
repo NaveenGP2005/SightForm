@@ -29,6 +29,8 @@ const text = (v: unknown, what: string, max = 300): string => {
   if (typeof v !== 'string' || !v.trim() || v.length > max) throw new Error(`${what} must be short, non-empty text`);
   return v.trim();
 };
+/** Hindi may be left out: the app speaks English, which then stands in. */
+const hindi = (v: unknown, english: string, what: string) => (v === undefined || v === null || v === '' ? english : text(v, what));
 const oneOf = <T extends string>(v: unknown, allowed: readonly T[], what: string): T => {
   if (!allowed.includes(v as T)) throw new Error(`${what} must be one of ${allowed.join(', ')}`);
   return v as T;
@@ -40,16 +42,14 @@ export function checkQuestions(value: unknown, fields: Found[]): Question[] {
   return fields.map((field) => {
     const item = items.find((i) => i.id === field.id);
     if (!item) throw new Error(`no entry for field ${field.id}`);
+    const asked = text(item.questionEn, `${field.id}.questionEn`);
     return {
       id: field.id,
       kind: oneOf(item.kind, KINDS, `${field.id}.kind`),
       piiCategory: oneOf(item.piiCategory, PII, `${field.id}.piiCategory`),
       required: item.required === true,
       labelEn: text(item.labelEn, `${field.id}.labelEn`, 60),
-      questions: {
-        'en-IN': text(item.questionEn, `${field.id}.questionEn`),
-        'hi-IN': text(item.questionHi, `${field.id}.questionHi`),
-      },
+      questions: { 'en-IN': asked, 'hi-IN': hindi(item.questionHi, asked, `${field.id}.questionHi`) },
     };
   });
 }
@@ -86,7 +86,7 @@ export function checkClauses(value: unknown, fields: Found[]): Clause[] {
       trap,
       ...(trap ? { trapType: oneOf(item.trapType, TRAPS, 'trapType') } : {}),
       ...(costInr === undefined ? {} : { costInr }),
-      explanation: { 'en-IN': english, 'hi-IN': text(item.explanationHi, 'explanationHi') },
+      explanation: { 'en-IN': english, 'hi-IN': hindi(item.explanationHi, english, 'explanationHi') },
       required: item.required === true,
     };
   });

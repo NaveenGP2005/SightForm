@@ -29,6 +29,17 @@ describe('what the print settles', () => {
     expect(facts.map((f) => f.required)).toEqual([true, false]);
   });
 
+  it('reads a tick box in its printed words', () => {
+    const facts = printedFacts(
+      [field('I am alive. *', 'checkbox'), field('Send me alerts (Optional)', 'checkbox')],
+      [guess, guess],
+    );
+    expect(facts.map((f) => f.questions['en-IN'])).toEqual([
+      'The form says: I am alive. Say yes to tick it, or no.',
+      'The form says: Send me alerts. Say yes to tick it, or skip.',
+    ]);
+  });
+
   it('knows a box that costs money or a right from one that does not', () => {
     expect(soundsCostly('Yes, enrol me in Winter Health Shield insurance, 1,499 per year. (Optional)')).toBe(true);
     expect(soundsCostly('I consent to my details being shared with partner companies.')).toBe(true);

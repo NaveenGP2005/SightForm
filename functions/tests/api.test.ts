@@ -54,6 +54,27 @@ async function finished(jobId: string): Promise<Job> {
   throw new Error('job never finished');
 }
 
+describe('a page the reader could not check for handwriting', () => {
+  it('reaches no other phone until someone has looked at it', async () => {
+    const store = await fileStore(await mkdtemp(join(tmpdir(), 'sightform-held-')));
+    const deps: Deps = { store, ...recorded(), holdForReview: true, startJob: async () => {}, now: () => new Date() };
+    await store.saveImage('job-1', png);
+    await runJob('job-1', SIGNATURE, deps);
+    const done = (await store.job('job-1')) as Extract<Job, { status: 'done' }>;
+    expect(done.status).toBe('done'); // the phone that sent it gets its form
+
+    const get = (path: string) => handle({ method: 'GET', path, contentType: '', body: new Uint8Array() }, deps);
+    const match = () =>
+      handle({ method: 'POST', path: '/blueprint/match', contentType: 'application/json', body: Buffer.from(JSON.stringify({ templateSignature: SIGNATURE })) }, deps);
+    expect((await match()).status).toBe(404);
+    expect((await get(`/blueprint/${done.layoutId}/image`)).status).toBe(404);
+
+    await store.release(done.layoutId);
+    expect((await match()).status).toBe(200);
+    expect((await get(`/blueprint/${done.layoutId}/image`)).status).toBe(200);
+  });
+});
+
 describe('compile over HTTP with recorded results', () => {
   it('misses, compiles, then hits for the next phone', async () => {
     expect((await post('/blueprint/match', JSON.stringify({ templateSignature: SIGNATURE }))).status).toBe(404);

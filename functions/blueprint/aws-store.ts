@@ -4,7 +4,7 @@
  */
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand, PutCommand, ScanCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { DeleteCommand, DynamoDBDocumentClient, GetCommand, PutCommand, ScanCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import type { Blueprint } from '../../web/src/types';
 import type { Job } from '../shared/api';
 import type { Store } from './ports';
@@ -48,6 +48,13 @@ export function awsStore(table: string, bucket: string) {
     saveBlueprint: async (b) => {
       await put(`layout#${b.layoutId}`, { layoutId: b.layoutId, templateSignature: b.templateSignature, json: JSON.stringify(b) });
     },
+    hold: async (id) => {
+      await put(`held#${id}`, {});
+    },
+    release: async (id) => {
+      await db.send(new DeleteCommand({ TableName: table, Key: { pk: `held#${id}` } }));
+    },
+    isHeld: async (id) => (await get(`held#${id}`)) !== undefined,
     image: async (id) => {
       try {
         const object = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: key(id) }));

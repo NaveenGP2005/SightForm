@@ -12,6 +12,8 @@
     "record": "tsx scripts/make-recording.ts",
     "score": "tsx scripts/score-audit.ts",
     "bundle": "tsx scripts/bundle.ts",
+    "check-reader": "tsx scripts/check-reader.ts",
+    "review": "tsx scripts/review.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
   },

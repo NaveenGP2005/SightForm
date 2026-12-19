@@ -6,7 +6,7 @@ import type { Job } from '../shared/api';
 import type { Store } from './ports';
 
 export async function fileStore(dir: string): Promise<Store> {
-  for (const sub of ['layouts', 'images', 'jobs']) await mkdir(join(dir, sub), { recursive: true });
+  for (const sub of ['layouts', 'images', 'jobs', 'held']) await mkdir(join(dir, sub), { recursive: true });
   const read = async (path: string): Promise<Buffer | null> => {
     try {
       return await readFile(join(dir, path));
@@ -30,6 +30,9 @@ export async function fileStore(dir: string): Promise<Store> {
       ),
     blueprint: (id) => json<Blueprint>(`layouts/${id}.json`),
     saveBlueprint: (b) => writeFile(join(dir, `layouts/${b.layoutId}.json`), JSON.stringify(b, null, 2)),
+    hold: (id) => writeFile(join(dir, `held/${id}`), ''),
+    release: (id) => rm(join(dir, `held/${id}`), { force: true }),
+    isHeld: async (id) => (await read(`held/${id}`)) !== null,
     image: (id) => read(`images/${id}`),
     saveImage: (id, image) => writeFile(join(dir, `images/${id}`), image),
     deleteImage: (id) => rm(join(dir, `images/${id}`), { force: true }),

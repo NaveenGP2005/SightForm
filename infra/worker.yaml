@@ -102,7 +102,7 @@ Resources:
           TABLE=${TableName}
           BUCKET=${BucketName}
           QUEUE_URL=${QueueUrl}
-          OLLAMA_MODEL=${Model}
+          OLLAMA_MODEL=reader
           END
           cat > /etc/systemd/system/sightform.service <<'END'
           [Unit]
@@ -120,6 +120,9 @@ Resources:
           END
           for i in $(seq 1 30); do ollama list && break; sleep 2; done
           ollama pull ${Model}
+          # Ollama uses one core of this server's two unless told otherwise.
+          printf 'FROM ${Model}\nPARAMETER num_thread 2\n' > /etc/sightform.modelfile
+          ollama create reader -f /etc/sightform.modelfile
           systemctl daemon-reload
           systemctl enable --now sightform
 

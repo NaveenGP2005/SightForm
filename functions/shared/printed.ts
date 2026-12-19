@@ -10,6 +10,13 @@ import type { Found } from './textract';
 const STARRED = /\*\s*$|\b(mandatory|compulsory|required)\b/i;
 const OPTIONAL = /\boptional\b/i;
 
+/** What someone agrees to is read out as printed, never paraphrased. */
+function readAloud(label: string): string {
+  const words = label.replace(/\(optional\)/gi, '').replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+  const sentence = /[.?!]$/.test(words) ? words : `${words}.`;
+  return `The form says: ${sentence} Say yes to tick it, or ${OPTIONAL.test(label) ? 'skip' : 'no'}.`;
+}
+
 /** In order: the first that matches decides. */
 const KNOWN: [RegExp, PiiCategory, Question['kind']][] = [
   [/aadhaar|aadhar/i, 'aadhaar', 'number'],
@@ -32,8 +39,10 @@ export function printedFacts(fields: Found[], questions: Question[]): Question[]
     // A signature box is never starred, and the app never fills it anyway.
     if (kind === 'signature') return question;
     const known = kind === 'blank' ? KNOWN.find(([pattern]) => pattern.test(label)) : undefined;
+    const printed = kind === 'checkbox' ? readAloud(label) : undefined;
     return {
       ...question,
+      ...(printed ? { questions: { 'en-IN': printed, 'hi-IN': printed } } : {}),
       ...(known ? { piiCategory: known[1], kind: known[2] } : {}),
       required: OPTIONAL.test(label) ? false : marked ? STARRED.test(label) : question.required,
     };
