@@ -20,44 +20,47 @@ flowchart LR
     cam --> talk --> cedar --> pdf
   end
   subgraph aws["AWS: the blank form only"]
-    cf["CloudFront + S3<br/>app and /api on one address"]
+    web["Amplify Hosting<br/>app and /api on one address"]
     api["API Gateway + Lambda"]
-    worker["Worker Lambda"]
-    textract["Textract<br/>boxes and labels"]
-    nova["Bedrock Nova 2 Lite<br/>plain questions"]
-    ergo["Bedrock Ergo<br/>trap audit"]
-    polly["Polly<br/>spoken questions"]
+    queue["SQS"]
+    subgraph ec2["EC2, no open ports"]
+      rek["Rekognition + our box finder<br/>words and blanks"]
+      llm["Open model via Strands Agents<br/>questions, trap audit"]
+      polly["Polly<br/>spoken questions"]
+    end
     db[("DynamoDB + S3<br/>one blueprint per layout")]
-    cf --> api --> worker
-    worker --> textract & nova & ergo & polly
-    api & worker <--> db
+    web --> api --> queue --> ec2
+    api & ec2 <--> db
   end
-  cam -- "layout fingerprint;<br/>empty page, after a spoken yes" --> cf
-  cf -- "blueprint and recordings" --> talk
+  cam -- "layout fingerprint;<br/>empty page, after a spoken yes" --> web
+  web -- "blueprint and recordings" --> talk
 ```
 
 A form is read once. The next person with the same form gets the stored blueprint and uploads nothing.
 
-| AWS service | What it does here |
+| AWS | What it does here |
 |---|---|
-| Textract `AnalyzeDocument` | Finds the labels, blanks and tick boxes on the empty page |
-| Bedrock, Nova 2 Lite | Turns each label into a plain spoken question |
-| Bedrock, Ergo | Audits the tick boxes for paid add-ons, waivers and data sharing |
+| Rekognition `DetectText` | Reads the words on the empty page. The blanks and tick boxes come from the same line finder the phone uses |
+| [Strands Agents](https://strandsagents.com/) (AWS open source) on EC2, running Qwen 3.5 4B through Ollama | Turns each label into a plain spoken question and audits the tick boxes for paid add-ons, waivers and data sharing |
 | Polly (Kajal) | Records the questions and warnings about the form |
-| Lambda, API Gateway, DynamoDB, S3, CloudFront | Serve the app and read new forms ([infra/template.yaml](infra/template.yaml)) |
-| [Cedar](https://www.cedarpolicy.com/) | Decides, on the phone, what may be written or ticked ([policies/](policies/)) |
+| Amplify Hosting, API Gateway, Lambda, SQS, DynamoDB, S3 | Serve the app and hand new forms to the server ([infra/](infra/)) |
+| [Cedar](https://www.cedarpolicy.com/) (AWS open source) | Decides, on the phone, what may be written or ticked ([policies/](policies/)) |
+
+**Why not Textract and Bedrock?** The app was built for Textract, Nova and Ergo, and that code is still here (`Engine=bedrock` in [infra/template.yaml](infra/template.yaml)). The new AWS account we had for the hackathon was refused Textract, Bedrock and CloudFront while it awaited verification, so the version that runs uses the services above. Textract, Nova and Ergo have never run.
+
+What the print settles is not left to the model: asterisks decide what is required, a label like "Aadhaar number" decides what kind of answer fits, a declaration is read out in its printed words, and a box that mentions a premium or a debit is flagged even if the model misses it ([functions/shared/printed.ts](functions/shared/printed.ts)).
 
 ## What is done
 
 | Part | State |
 |---|---|
-| Voice interview, trap warning, Cedar rules, filled PDF, offline | Working; tested in real Chrome with the network off |
+| Voice interview, trap warning, Cedar rules, filled PDF, offline | Working; tested in real Chrome with the network off, locally and on the deployed site |
 | Camera guidance, auto-capture, straightening, blank-form check | Working; tested on generated photos and tried on an Android phone with the sample form |
-| Reading a form the app has never seen | Working end to end on a laptop, with **stored stand-in answers** in place of AWS |
+| Reading a form the app has never seen, on AWS | Working with the sample page sent by a test script; takes several minutes on the small server. **Not yet tried with a phone photo** |
 | Sharing the PDF, and guiding a finger or pen to the signature box | Working in real Chrome on generated video; **not yet tried on a phone** |
-| Textract, Nova, Ergo, Polly, deployment | Code and template written; **not yet run against AWS** |
+| Textract, Nova, Ergo | Written, **never run**: the account was not allowed |
 
-The stand-in answers in `functions/recorded/sample/` were built from the sample form's layout. They are not recordings of AWS output.
+`functions/recorded/sample/` holds stand-in answers for working without an account. They were built from the sample form's layout and are not recordings of AWS output.
 
 ### Trap audit score
 
@@ -69,8 +72,8 @@ Twelve short clauses, six of them traps (`functions/shared/trap-set.json`). Not 
 - Before the first question the app is **sealed**: a service worker and an in-page guard block all network use. A test checks that the server receives nothing.
 - Answers are stored AES-GCM encrypted in the browser and erased on request. They have no route to the server: the API accepts a layout fingerprint and a picture of an empty page, nothing else.
 - The page is checked for writing before anything is sent, and sending a new page needs a spoken yes.
-- **One limit:** on a form nobody has read, the phone cannot tell black handwriting *outside* the boxes and lines from print. Such a page could be uploaded. Textract then detects the handwriting, and the image is deleted without being used. Blue ink and writing in boxes or on lines are caught on the phone.
-- The models run through global inference profiles, so the blank page may be processed outside India.
+- **One limit:** on a form nobody has read, the phone cannot tell black handwriting *outside* the boxes and lines from print, and neither can Rekognition. Such a page could be uploaded after the spoken yes. It is therefore **not given to any other phone until a person has looked at it** (`npm run review`). Blue ink and writing in boxes or on lines are caught on the phone.
+- Everything on AWS runs in Mumbai (ap-south-1).
 
 ## Run it
 
@@ -89,7 +92,7 @@ To read new forms, also start the backend in a second terminal:
 cd functions
 npm install
 npm start        # stored answers, no AWS account; knows only the sample form
-npm run live     # real AWS services, with the `sightform` AWS profile
+npm run live     # Textract and Bedrock, with the `sightform` AWS profile
 ```
 
 `npm run dev` also works, but the offline cache is off there. To deploy, see [DEPLOY.md](DEPLOY.md).
@@ -143,6 +146,10 @@ npm run build && npm run e2e   # real Chrome; the voice tests need Windows
 | [Transformers.js](https://github.com/huggingface/transformers.js) | Apache-2.0 |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) | MIT |
 | [pdf-lib](https://github.com/Hopding/pdf-lib) | MIT |
+| [Strands Agents](https://github.com/strands-agents) (AWS open source) | Apache-2.0 |
+| [Ollama](https://github.com/ollama/ollama) | MIT |
+| [Qwen 3.5](https://huggingface.co/Qwen) by Alibaba | Apache-2.0 |
+| [jpeg-js](https://github.com/jpeg-js/jpeg-js), [pngjs](https://github.com/pngjs/pngjs) | BSD-3-Clause, MIT |
 | [React](https://react.dev/) | MIT |
 | [AWS SDK for JavaScript](https://github.com/aws/aws-sdk-js-v3) | Apache-2.0 |
 

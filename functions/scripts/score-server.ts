@@ -3,6 +3,7 @@
  * printed-word rule that the compile step also applies. Run on the server:
  *   node scripts/score.mjs qwen3.5:4b [more models]
  */
+import { writeFileSync } from 'node:fs';
 import { row, score, trapSet } from '../blueprint/score';
 import { ollama } from '../blueprint/ollama';
 import { soundsCostly } from '../shared/printed';
@@ -14,7 +15,16 @@ console.log('| Model | Correct | Traps missed | False alarms |\n|---|---|---|---
 for (const id of process.argv.slice(2)) {
   const started = Date.now();
   try {
-    const result = await score(ollama(id, 3000));
+    // Every answer is kept, to see why one was rejected.
+    const model = ollama(id, 3000);
+    let n = 0;
+    const result = await score({
+      complete: async (system, user) => {
+        const reply = await model.complete(system, user);
+        writeFileSync(`/tmp/reply-${id}-${++n}.txt`, reply);
+        return reply;
+      },
+    });
     console.log(row(id, result));
     if (result) {
       const missed = result.missed.filter((m) => ruleMissed.includes(m));

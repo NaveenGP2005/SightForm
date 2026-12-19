@@ -15,6 +15,8 @@ export async function askJson<T>(model: Model, system: string, user: string, che
       const json = reply.slice(reply.search(/[[{]/), Math.max(reply.lastIndexOf(']'), reply.lastIndexOf('}')) + 1);
       return check(JSON.parse(json));
     } catch (error) {
+      // Only ever about a blank form, so it is safe to write down.
+      console.warn('answer rejected:', String(error).slice(0, 300));
       question = `${user}\n\nYour last answer was rejected: ${String(error).slice(0, 300)}\nReply with JSON only.`;
     }
   }
