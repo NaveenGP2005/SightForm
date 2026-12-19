@@ -84,6 +84,7 @@ Resources:
         Fn::Base64: !Sub |
           #!/bin/bash
           set -euxo pipefail
+          export HOME=/root # ollama's command line needs it
           shutdown -h +$((${Hours} * 60))
           dnf install -y nodejs22 zstd
           curl -fsSL https://ollama.com/install.sh | sh
@@ -118,7 +119,7 @@ Resources:
           WantedBy=multi-user.target
           END
           for i in $(seq 1 30); do ollama list && break; sleep 2; done
-          HOME=/root ollama pull ${Model}
+          ollama pull ${Model}
           systemctl daemon-reload
           systemctl enable --now sightform
 

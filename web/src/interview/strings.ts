@@ -99,7 +99,7 @@ export const S = {
     consent:
       'This form is new to me. To read it, I will send a picture of the empty page to Amazon. ' +
       'If anyone has written on it, say no. Shall I send it?',
-    sending: 'Sending the empty page. Reading it can take a minute.',
+    sending: 'Sending the empty page. Reading it can take several minutes.',
     notSent: 'Nothing was sent.',
     marks: 'I see marks in a box or on a line, so this copy may have writing on it. I will not upload it.',
     cannotRead: 'I cannot reach the service that reads new forms.',

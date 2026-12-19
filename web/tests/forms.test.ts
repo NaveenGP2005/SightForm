@@ -154,6 +154,17 @@ describe('the network calls', () => {
     expect([...(sent[1]![1]!.body as FormData).keys()].sort()).toEqual(['image', 'templateSignature']);
   }, 10_000);
 
+  it('keep waiting when the connection drops while the form is being read', async () => {
+    let polls = 0;
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (url.endsWith('/compile')) return answer(202, { jobId: 'j1' });
+      if (++polls === 1) throw new TypeError('connection lost');
+      return answer(200, { status: 'done', layoutId: compiled.layoutId, blueprint: compiled });
+    });
+    expect((await compileForm(empty, sig)).kind).toBe('done');
+    expect(polls).toBe(2);
+  }, 10_000);
+
   it.each([
     ['there is no backend', async () => new Response('', { status: 502 })],
     ['the address is something else', async () => new Response('Not found', { status: 404 })],

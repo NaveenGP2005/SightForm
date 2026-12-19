@@ -33,5 +33,17 @@ await build({
   logLevel: 'info',
 });
 await cp(path('../shared/prompts'), `${server}shared/prompts`, { recursive: true });
+// The trap test, to run on the server itself.
+await build({
+  entryPoints: [path('./score-server.ts')],
+  outfile: `${server}scripts/score.mjs`,
+  bundle: true,
+  platform: 'node',
+  target: 'node22',
+  format: 'esm',
+  banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
+  logLevel: 'warning',
+});
+await cp(path('../shared/trap-set.json'), `${server}shared/trap-set.json`);
 // The prompts are read from ../shared/prompts, relative to the bundle.
 await cp(path('../shared/prompts'), `${out}shared/prompts`, { recursive: true });

@@ -44,7 +44,8 @@ export async function formImage(layoutId: string): Promise<Blob> {
 }
 
 const POLL_MS = 1500;
-const GIVE_UP_MS = 180_000;
+/** A small model on a small server needs several minutes for a whole form. */
+const GIVE_UP_MS = 15 * 60_000;
 
 /** Uploads the empty page and waits while the backend reads it. */
 export async function compileForm(image: Blob, templateSignature: string): Promise<CompileResult> {
@@ -58,9 +59,15 @@ export async function compileForm(image: Blob, templateSignature: string): Promi
 
     for (const until = Date.now() + GIVE_UP_MS; Date.now() < until; ) {
       await new Promise((done) => setTimeout(done, POLL_MS));
-      const response = await fetch(`${BASE}/jobs/${encodeURIComponent(jobId)}`);
-      if (!response.ok) continue;
-      const job = (await response.json()) as Job;
+      // The wait is minutes long: one dropped connection must not lose the form.
+      let job: Job;
+      try {
+        const response = await fetch(`${BASE}/jobs/${encodeURIComponent(jobId)}`, { signal: AbortSignal.timeout(20_000) });
+        if (!response.ok) continue;
+        job = (await response.json()) as Job;
+      } catch {
+        continue;
+      }
       if (job.status === 'done') return { kind: 'done', blueprint: checkBlueprint(job.blueprint) };
       if (job.status === 'failed') return { kind: 'failed', reason: job.reason };
     }

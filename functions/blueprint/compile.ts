@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { Blueprint, Clause, Field } from '../../web/src/types';
 import { checkClauses, checkQuestions, type Question } from '../shared/checks';
+import { addPrintedTraps, printedFacts } from '../shared/printed';
 import { askJson } from '../shared/llm';
 import { hasHandwriting, readLayout, type Found } from '../shared/textract';
 import { imageSize } from './image';
@@ -33,16 +34,17 @@ export async function compile(image: Uint8Array, templateSignature: string, deps
   if (!layout.fields.some((f) => f.kind !== 'signature')) throw new Refused('no_fields');
 
   const asked = layout.fields.map((f) => ({ id: f.id, label: f.label, type: f.kind }));
-  const questions = await askJson(
+  const written = await askJson(
     deps.writer,
     prompt('questions'),
     JSON.stringify({ title: layout.title, fields: asked }),
     (v) => checkQuestions(v, layout.fields),
   );
-  if (!questions) throw new Error('could not write the questions');
+  if (!written) throw new Error('could not write the questions');
+  const questions = printedFacts(layout.fields, written);
 
   const tickBoxes = asked.filter((f) => f.type === 'checkbox');
-  const clauses: Clause[] | null = tickBoxes.length
+  const audited: Clause[] | null = tickBoxes.length
     ? await askJson(
         deps.auditor,
         prompt('trap_audit'),
@@ -56,6 +58,7 @@ export async function compile(image: Uint8Array, templateSignature: string, deps
         },
       )
     : [];
+  const clauses = audited && addPrintedTraps(audited, layout.fields);
   const trapped = new Set((clauses ?? []).filter((c) => c.trap).flatMap((c) => c.linkedFieldIds));
 
   const fields: Field[] = layout.fields.map((found, i) => {
