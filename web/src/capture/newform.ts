@@ -142,9 +142,9 @@ export function pageSignature(page: Gray): string {
 }
 
 /** Long straight dark runs, horizontal or vertical: the form's ruled lines. */
-function ruledLines(page: Gray, length: number): { flat: Uint8Array; upright: Uint8Array } {
+export function ruledLines(page: Gray, length: number, shade = RULE): { flat: Uint8Array; upright: Uint8Array } {
   const { width, height, data } = page;
-  const dark = (x: number, y: number) => x >= 0 && y >= 0 && x < width && y < height && data[y * width + x]! < RULE;
+  const dark = (x: number, y: number) => x >= 0 && y >= 0 && x < width && y < height && data[y * width + x]! < shade;
   const flat = new Uint8Array(data.length);
   const upright = new Uint8Array(data.length);
   const scan = (outer: number, inner: number, at: (o: number, i: number) => boolean, mark: (o: number, i: number) => void) => {
@@ -163,10 +163,10 @@ function ruledLines(page: Gray, length: number): { flat: Uint8Array; upright: Ui
   return { flat, upright };
 }
 
-type Region = { left: number; top: number; right: number; bottom: number; pixels: number };
+export type Region = { left: number; top: number; right: number; bottom: number; pixels: number };
 
 /** Connected areas of pixels where `open` is true. */
-function regions(width: number, height: number, open: (i: number) => boolean): Region[] {
+export function regions(width: number, height: number, open: (i: number) => boolean): Region[] {
   const seen = new Uint8Array(width * height);
   const out: Region[] = [];
   const stack: number[] = [];

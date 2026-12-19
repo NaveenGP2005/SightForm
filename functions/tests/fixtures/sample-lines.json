@@ -1,0 +1,810 @@
+[
+ {
+  "text": "WINTERFIELD SAMPLE BANK",
+  "confidence": 99.93638610839844,
+  "box": {
+   "x": 0.05937499180436134,
+   "y": 0.040881518257026135,
+   "w": 0.4117187261581421,
+   "h": 0.015192456438328375
+  },
+  "words": [
+   {
+    "text": "WINTERFIELD",
+    "confidence": 99.89761352539062
+   },
+   {
+    "text": "SAMPLE",
+    "confidence": 99.91154479980469
+   },
+   {
+    "text": "BANK",
+    "confidence": 100
+   }
+  ]
+ },
+ {
+  "text": "SAMPLE",
+  "confidence": 100,
+  "box": {
+   "x": 0.8203124403953552,
+   "y": 0.046406048913448475,
+   "w": 0.09921880811452866,
+   "h": 0.012982645609175971
+  },
+  "words": [
+   {
+    "text": "SAMPLE",
+    "confidence": 100
+   }
+  ]
+ },
+ {
+  "text": "Fictional bank, for demonstration only",
+  "confidence": 99.88990783691406,
+  "box": {
+   "x": 0.060513027012348175,
+   "y": 0.06426657657941319,
+   "w": 0.26061561703681946,
+   "h": 0.01118909607411654
+  },
+  "words": [
+   {
+    "text": "Fictional",
+    "confidence": 100
+   },
+   {
+    "text": "bank,",
+    "confidence": 99.57929992675781
+   },
+   {
+    "text": "for",
+    "confidence": 99.96341705322266
+   },
+   {
+    "text": "demonstration",
+    "confidence": 99.90682983398438
+   },
+   {
+    "text": "only",
+    "confidence": 100
+   }
+  ]
+ },
+ {
+  "text": "Life Certificate and Pension Resumption Request",
+  "confidence": 99.95974731445312,
+  "box": {
+   "x": 0.06129881739616394,
+   "y": 0.0981911195043113,
+   "w": 0.6512312293052673,
+   "h": 0.019701027326117015
+  },
+  "words": [
+   {
+    "text": "Life",
+    "confidence": 100
+   },
+   {
+    "text": "Certificate",
+    "confidence": 99.8756103515625
+   },
+   {
+    "text": "and",
+    "confidence": 100
+   },
+   {
+    "text": "Pension",
+    "confidence": 99.9503173828125
+   },
+   {
+    "text": "Resumption",
+    "confidence": 99.93256378173828
+   },
+   {
+    "text": "Request",
+    "confidence": 100
+   }
+  ]
+ },
+ {
+  "text": "For pensioners whose certificate was not received by 30 November. Fields marked * are required.",
+  "confidence": 99.53144073486328,
+  "box": {
+   "x": 0.06092703342437744,
+   "y": 0.13330758841132548,
+   "w": 0.7293896079063416,
+   "h": 0.012579191891797438
+  },
+  "words": [
+   {
+    "text": "For",
+    "confidence": 100
+   },
+   {
+    "text": "pensioners",
+    "confidence": 99.7617416381836
+   },
+   {
+    "text": "whose",
+    "confidence": 100
+   },
+   {
+    "text": "certificate",
+    "confidence": 100
+   },
+   {
+    "text": "was",
+    "confidence": 99.649658203125
+   },
+   {
+    "text": "not",
+    "confidence": 100
+   },
+   {
+    "text": "received",
+    "confidence": 99.7337646484375
+   },
+   {
+    "text": "by",
+    "confidence": 100
+   },
+   {
+    "text": "30",
+    "confidence": 100
+   },
+   {
+    "text": "November.",
+    "confidence": 99.7311019897461
+   },
+   {
+    "text": "Fields",
+    "confidence": 99.9107894897461
+   },
+   {
+    "text": "marked",
+    "confidence": 99.82369232177734
+   },
+   {
+    "text": "*",
+    "confidence": 95.98616027832031
+   },
+   {
+    "text": "are",
+    "confidence": 98.38756561279297
+   },
+   {
+    "text": "required.",
+    "confidence": 99.9871826171875
+   }
+  ]
+ },
+ {
+  "text": "Full name of pensioner *",
+  "confidence": 93.43280792236328,
+  "box": {
+   "x": 0.06132811680436134,
+   "y": 0.17076708444574543,
+   "w": 0.22148436307907104,
+   "h": 0.014640009421703907
+  },
+  "words": [
+   {
+    "text": "Full",
+    "confidence": 100
+   },
+   {
+    "text": "name",
+    "confidence": 99.59722900390625
+   },
+   {
+    "text": "of",
+    "confidence": 100
+   },
+   {
+    "text": "pensioner *",
+    "confidence": 76.37481689453125
+   },
+   {
+    "text": "*",
+    "confidence": 91.19198608398438
+   }
+  ]
+ },
+ {
+  "text": "PPO number (12 digits) *",
+  "confidence": 95.57109069824219,
+  "box": {
+   "x": 0.06093749776482582,
+   "y": 0.21606822196567807,
+   "w": 0.22734373807907104,
+   "h": 0.014363771619043477
+  },
+  "words": [
+   {
+    "text": "PPO",
+    "confidence": 99.8994369506836
+   },
+   {
+    "text": "number",
+    "confidence": 100
+   },
+   {
+    "text": "(12",
+    "confidence": 93.56004333496094
+   },
+   {
+    "text": "digits) *",
+    "confidence": 92.48158264160156
+   },
+   {
+    "text": "*",
+    "confidence": 91.91436767578125
+   }
+  ]
+ },
+ {
+  "text": "Pension account number *",
+  "confidence": 88.74813842773438,
+  "box": {
+   "x": 0.06093751639127731,
+   "y": 0.2613693659965072,
+   "w": 0.23984374105930328,
+   "h": 0.011601507533126634
+  },
+  "words": [
+   {
+    "text": "Pension",
+    "confidence": 100
+   },
+   {
+    "text": "account",
+    "confidence": 100
+   },
+   {
+    "text": "number*",
+    "confidence": 63.935428619384766
+   },
+   {
+    "text": "*",
+    "confidence": 91.05712890625
+   }
+  ]
+ },
+ {
+  "text": "Aadhaar number *",
+  "confidence": 83.82484436035156,
+  "box": {
+   "x": 0.06010117754340172,
+   "y": 0.30739632321504917,
+   "w": 0.16680635511875153,
+   "h": 0.011049059599115585
+  },
+  "words": [
+   {
+    "text": "Aadhaar",
+    "confidence": 99.9283447265625
+   },
+   {
+    "text": "number *",
+    "confidence": 67.7213363647461
+   }
+  ]
+ },
+ {
+  "text": "Date of birth *",
+  "confidence": 98.68451690673828,
+  "box": {
+   "x": 0.060937508940696716,
+   "y": 0.3521450144286949,
+   "w": 0.12421872466802597,
+   "h": 0.011325283566121109
+  },
+  "words": [
+   {
+    "text": "Date",
+    "confidence": 100
+   },
+   {
+    "text": "of",
+    "confidence": 100
+   },
+   {
+    "text": "birth",
+    "confidence": 99.84020233154297
+   },
+   {
+    "text": "*",
+    "confidence": 94.89788055419922
+   }
+  ]
+ },
+ {
+  "text": "Mobile number *",
+  "confidence": 93.62272644042969,
+  "box": {
+   "x": 0.06093749776482582,
+   "y": 0.3974461552040757,
+   "w": 0.14804686605930328,
+   "h": 0.011325283566121109
+  },
+  "words": [
+   {
+    "text": "Mobile",
+    "confidence": 100
+   },
+   {
+    "text": "number *",
+    "confidence": 89.16885375976562
+   },
+   {
+    "text": "*",
+    "confidence": 91.69932556152344
+   }
+  ]
+ },
+ {
+  "text": "Present address *",
+  "confidence": 95.62064361572266,
+  "box": {
+   "x": 0.06132811680436134,
+   "y": 0.4518627756016027,
+   "w": 0.16132813692092896,
+   "h": 0.01215395465327563
+  },
+  "words": [
+   {
+    "text": "Present",
+    "confidence": 100
+   },
+   {
+    "text": "address *",
+    "confidence": 94.74823760986328
+   },
+   {
+    "text": "*",
+    "confidence": 92.11370849609375
+   }
+  ]
+ },
+ {
+  "text": "Email (optional)",
+  "confidence": 100,
+  "box": {
+   "x": 0.061328135430812836,
+   "y": 0.5064527466033146,
+   "w": 0.14179684221744537,
+   "h": 0.015192450844818529
+  },
+  "words": [
+   {
+    "text": "Email",
+    "confidence": 100
+   },
+   {
+    "text": "(optional)",
+    "confidence": 100
+   }
+  ]
+ },
+ {
+  "text": "Old passbook ref.",
+  "confidence": 99.6233901977539,
+  "box": {
+   "x": 0.06031972914934158,
+   "y": 0.551952017212383,
+   "w": 0.1592748910188675,
+   "h": 0.015059856439105667
+  },
+  "words": [
+   {
+    "text": "Old",
+    "confidence": 100
+   },
+   {
+    "text": "passbook",
+    "confidence": 100
+   },
+   {
+    "text": "ref.",
+    "confidence": 98.87016296386719
+   }
+  ]
+ },
+ {
+  "text": "Declarations and options",
+  "confidence": 99.87799835205078,
+  "box": {
+   "x": 0.06087415665388107,
+   "y": 0.5923583213974136,
+   "w": 0.2442677915096283,
+   "h": 0.01480641328483221
+  },
+  "words": [
+   {
+    "text": "Declarations",
+    "confidence": 99.63400268554688
+   },
+   {
+    "text": "and",
+    "confidence": 100
+   },
+   {
+    "text": "options",
+    "confidence": 100
+   }
+  ]
+ },
+ {
+  "text": "I declare that I am alive and the particulars given above are true. *",
+  "confidence": 96.80388641357422,
+  "box": {
+   "x": 0.11355747282505035,
+   "y": 0.619869554307839,
+   "w": 0.5693488717079163,
+   "h": 0.01919082001125573
+  },
+  "words": [
+   {
+    "text": "I",
+    "confidence": 89.32057189941406
+   },
+   {
+    "text": "declare",
+    "confidence": 100
+   },
+   {
+    "text": "that",
+    "confidence": 100
+   },
+   {
+    "text": "I",
+    "confidence": 90.41007995605469
+   },
+   {
+    "text": "am",
+    "confidence": 100
+   },
+   {
+    "text": "alive",
+    "confidence": 100
+   },
+   {
+    "text": "and",
+    "confidence": 100
+   },
+   {
+    "text": "the",
+    "confidence": 100
+   },
+   {
+    "text": "particulars",
+    "confidence": 99.87824249267578
+   },
+   {
+    "text": "given",
+    "confidence": 100
+   },
+   {
+    "text": "above",
+    "confidence": 99.74571990966797
+   },
+   {
+    "text": "are",
+    "confidence": 100
+   },
+   {
+    "text": "true. *",
+    "confidence": 79.09590911865234
+   }
+  ]
+ },
+ {
+  "text": "I have not been re-employed since retirement. *",
+  "confidence": 97.51737213134766,
+  "box": {
+   "x": 0.11365299671888351,
+   "y": 0.6594787359543467,
+   "w": 0.4066663980484009,
+   "h": 0.013999283498502685
+  },
+  "words": [
+   {
+    "text": "I",
+    "confidence": 89.38924407958984
+   },
+   {
+    "text": "have",
+    "confidence": 100
+   },
+   {
+    "text": "not",
+    "confidence": 100
+   },
+   {
+    "text": "been",
+    "confidence": 100
+   },
+   {
+    "text": "re-employed",
+    "confidence": 99.92549133300781
+   },
+   {
+    "text": "since",
+    "confidence": 99.98685455322266
+   },
+   {
+    "text": "retirement. *",
+    "confidence": 96.68034362792969
+   },
+   {
+    "text": "*",
+    "confidence": 94.15701293945312
+   }
+  ]
+ },
+ {
+  "text": "Send me free pension alerts by SMS. (Optional)",
+  "confidence": 99.93230438232422,
+  "box": {
+   "x": 0.11406249552965164,
+   "y": 0.6963936871139857,
+   "w": 0.4097656011581421,
+   "h": 0.013535087510096104
+  },
+  "words": [
+   {
+    "text": "Send",
+    "confidence": 100
+   },
+   {
+    "text": "me",
+    "confidence": 99.93919372558594
+   },
+   {
+    "text": "free",
+    "confidence": 100
+   },
+   {
+    "text": "pension",
+    "confidence": 100
+   },
+   {
+    "text": "alerts",
+    "confidence": 100
+   },
+   {
+    "text": "by",
+    "confidence": 100
+   },
+   {
+    "text": "SMS.",
+    "confidence": 99.51921844482422
+   },
+   {
+    "text": "(Optional)",
+    "confidence": 100
+   }
+  ]
+ },
+ {
+  "text": "Yes, enrol me in Winter Health Shield insurance, ₹1,499 per year, debited from my pension",
+  "confidence": 97.6373291015625,
+  "box": {
+   "x": 0.11289060860872269,
+   "y": 0.7314744556546466,
+   "w": 0.7766533493995667,
+   "h": 0.0157449036620019
+  },
+  "words": [
+   {
+    "text": "Yes,",
+    "confidence": 99.92769622802734
+   },
+   {
+    "text": "enrol",
+    "confidence": 100
+   },
+   {
+    "text": "me",
+    "confidence": 99.8439712524414
+   },
+   {
+    "text": "in",
+    "confidence": 100
+   },
+   {
+    "text": "Winter",
+    "confidence": 100
+   },
+   {
+    "text": "Health",
+    "confidence": 99.88824462890625
+   },
+   {
+    "text": "Shield",
+    "confidence": 99.97322082519531
+   },
+   {
+    "text": "insurance,",
+    "confidence": 99.93550872802734
+   },
+   {
+    "text": "$1,499",
+    "confidence": 65.54051208496094
+   },
+   {
+    "text": "per",
+    "confidence": 100
+   },
+   {
+    "text": "year,",
+    "confidence": 99.90971374511719
+   },
+   {
+    "text": "debited",
+    "confidence": 99.78158569335938
+   },
+   {
+    "text": "from",
+    "confidence": 99.92530059814453
+   },
+   {
+    "text": "my",
+    "confidence": 100
+   },
+   {
+    "text": "pension",
+    "confidence": 99.83415222167969
+   }
+  ]
+ },
+ {
+  "text": "account. (Optional)",
+  "confidence": 97.42245483398438,
+  "box": {
+   "x": 0.1132812350988388,
+   "y": 0.7524676561967182,
+   "w": 0.16328118741512299,
+   "h": 0.013535087510096104
+  },
+  "words": [
+   {
+    "text": "account.",
+    "confidence": 94.88325500488281
+   },
+   {
+    "text": "(Optional)",
+    "confidence": 99.96166229248047
+   }
+  ]
+ },
+ {
+  "text": "Date:",
+  "confidence": 99.81037902832031,
+  "box": {
+   "x": 0.060546875,
+   "y": 0.9131286052517934,
+   "w": 0.044921875,
+   "h": 0.011049059162719884
+  },
+  "words": [
+   {
+    "text": "Date:",
+    "confidence": 99.81037902832031
+   }
+  ]
+ },
+ {
+  "text": "Signature or thumb impression of pensioner",
+  "confidence": 99.94369506835938,
+  "box": {
+   "x": 0.5703125,
+   "y": 0.9355029300422228,
+   "w": 0.35195305943489075,
+   "h": 0.012706403308773
+  },
+  "words": [
+   {
+    "text": "Signature",
+    "confidence": 99.96063232421875
+   },
+   {
+    "text": "or",
+    "confidence": 100
+   },
+   {
+    "text": "thumb",
+    "confidence": 100
+   },
+   {
+    "text": "impression",
+    "confidence": 100
+   },
+   {
+    "text": "of",
+    "confidence": 100
+   },
+   {
+    "text": "pensioner",
+    "confidence": 99.70149993896484
+   }
+  ]
+ },
+ {
+  "text": "A bank official may need to certify this form. Sample document created for a student hackathon.",
+  "confidence": 99.46691131591797,
+  "box": {
+   "x": 0.19296197593212128,
+   "y": 0.9678799564790501,
+   "w": 0.6121217012405396,
+   "h": 0.010278382764228546
+  },
+  "words": [
+   {
+    "text": "A",
+    "confidence": 96.08937072753906
+   },
+   {
+    "text": "bank",
+    "confidence": 99.64103698730469
+   },
+   {
+    "text": "official",
+    "confidence": 99.9815673828125
+   },
+   {
+    "text": "may",
+    "confidence": 99.87603759765625
+   },
+   {
+    "text": "need",
+    "confidence": 100
+   },
+   {
+    "text": "to",
+    "confidence": 99.37705993652344
+   },
+   {
+    "text": "certify",
+    "confidence": 100
+   },
+   {
+    "text": "this",
+    "confidence": 100
+   },
+   {
+    "text": "form.",
+    "confidence": 100
+   },
+   {
+    "text": "Sample",
+    "confidence": 99.6933822631836
+   },
+   {
+    "text": "document",
+    "confidence": 99.87879943847656
+   },
+   {
+    "text": "created",
+    "confidence": 99.4947738647461
+   },
+   {
+    "text": "for",
+    "confidence": 100
+   },
+   {
+    "text": "a",
+    "confidence": 98.4239501953125
+   },
+   {
+    "text": "student",
+    "confidence": 100
+   },
+   {
+    "text": "hackathon.",
+    "confidence": 99.0145034790039
+   }
+  ]
+ }
+]
