@@ -64,16 +64,16 @@ We built for Textract, Nova and Ergo first. Our new AWS account was refused Text
 ## Contributions: NaveenGP2005
 
 - Built the core app: camera guidance with beeps, straightening and blank-form check, on-device speech recognition, the voice interview, encrypted storage, the network seal, Cedar rules, PDF filling and signature guidance.
-- Built and deployed the AWS backend: Amplify, API Gateway, Lambda, SQS, DynamoDB, S3, and the EC2 form reader using Rekognition, Strands Agents and Polly.
-- Rebuilt the form-reading pipeline when Textract and Bedrock were unavailable.
-- Wrote the tests and documentation.
+- Wrote the app's tests and the project documentation.
 
 ## Contributions: Prathamesh Sutar
 
+- Built and deployed the AWS backend: Amplify, API Gateway, Lambda, SQS, DynamoDB, S3, and the EC2 form reader using Rekognition, Strands Agents and Polly.
+- Rebuilt the form-reading pipeline when Textract and Bedrock were unavailable.
 - Redesigned the interface for readability, with clearer progress and large buttons.
 - Added spoken commands (go back, explain, how many left, read my answers, slower, faster) and the "Talk to me" helper for changing answers after filling.
 - Improved listening in noisy rooms and with faint microphones, and gave people longer to answer.
-- Made erase and start-again need two taps, improved screen-reader behaviour, fixed the daily-limit guard, and added tests.
+- Made and edited the demo video.
 
 ## Feedback: what we did not like
 
