@@ -2,6 +2,8 @@
 
 **AWS reads the form. Only your device reads you.**
 
+**Try it:** https://main.dvi11hj1p9fcm.amplifyapp.com (Chrome). Tap **Try it by typing**, or **Try the sample form with voice**.
+
 Fill a paper form by voice. It is built for Dadi, 74, with low vision, who missed the 30 November life certificate deadline and now has a paper form she cannot read.
 
 Point the phone at the form. Beeps guide it into place. The app asks each question aloud, warns about boxes that would cost money, and makes a filled PDF, with nothing she says leaving the phone. After she prints it, the app guides her finger or pen to the signature box.
@@ -56,7 +58,7 @@ What the print settles is not left to the model: asterisks decide what is requir
 |---|---|
 | Voice interview, trap warning, Cedar rules, filled PDF, offline | Working; tested in real Chrome with the network off, locally and on the deployed site |
 | Camera guidance, auto-capture, straightening, blank-form check | Working; tested on generated photos and tried on an Android phone with the sample form |
-| Reading a form the app has never seen, on AWS | Working end to end on the deployed site in real Chrome with a simulated camera: 3 to 4 minutes for the sample page, then a second phone gets it without uploading. **Not yet tried with a phone photo** |
+| Reading a form the app has never seen, on AWS | Working end to end on the deployed site in real Chrome with a simulated camera: 3 to 4 minutes for the sample page, then a second phone gets it without uploading. With phone photos the page is read, but the rupee sign, some asterisks and the signature box were sometimes misread |
 | Sharing the PDF, and guiding a finger or pen to the signature box | Working in real Chrome on generated video; **not yet tried on a phone** |
 | Textract, Nova, Ergo | Written, **never run**: the account was not allowed |
 
