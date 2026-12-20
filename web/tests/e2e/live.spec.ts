@@ -70,7 +70,10 @@ test('a new scan is read on AWS, and filled', async ({ page }) => {
   test.skip(!process.env.LIVE_SCAN, 'set LIVE_SCAN=1');
   test.setTimeout(12 * 60_000);
   const calls = await scan(page);
-  await page.getByRole('button', { name: 'Yes, send it' }).click({ timeout: 90_000 });
+  const yes = page.getByRole('button', { name: 'Yes, send it' });
+  await expect(yes).toBeVisible({ timeout: 90_000 });
+  await page.waitForTimeout(350); // the app ignores taps faster than anyone could have heard the question
+  await yes.click();
   const started = Date.now();
   const input = page.getByLabel('Type your answer');
   await expect(input).toBeEnabled({ timeout: 10 * 60_000 });
