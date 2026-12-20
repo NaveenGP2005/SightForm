@@ -49,6 +49,12 @@ export class Vault {
     await committed(tx);
   }
 
+  async remove(fieldId: string): Promise<void> {
+    const tx = this.db.transaction(ANSWERS, 'readwrite');
+    tx.objectStore(ANSWERS).delete(fieldId);
+    await committed(tx);
+  }
+
   async getAll(): Promise<Record<string, string>> {
     const store = this.db.transaction(ANSWERS).objectStore(ANSWERS);
     const [ids, rows] = await Promise.all([done(store.getAllKeys()), done(store.getAll() as IDBRequest<Sealed[]>)]);

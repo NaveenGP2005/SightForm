@@ -8,9 +8,10 @@ import type { Scanner } from '../capture/client';
 import type { KnownForm, ScanOutcome } from '../capture/protocol';
 import { resolveForm } from '../forms/resolve';
 import { savedForms, saveForm, type StoredForm } from '../forms/store';
-import { runInterview, type DecisionLogEntry, type Expect, type Heard, type InterviewIO } from '../interview/interview';
+import { runInterview, TICK, type DecisionLogEntry, type Expect, type Heard, type InterviewIO } from '../interview/interview';
 import { parseCommand, parseYesNo } from '../interview/normalise';
 import { S } from '../interview/strings';
+import { parseRequest } from '../interview/assistant';
 import { loadPolicy } from '../policy/browser';
 import { createGuard } from '../seal/guard';
 import { offlineSupported, swSeal, swStatus, swUnseal } from '../seal/worker-client';
@@ -30,7 +31,7 @@ const guard = createGuard(window);
 const typedOnly = new URLSearchParams(location.search).has('typed');
 
 type Phase = 'start' | 'preparing' | 'scan' | 'asking' | 'rescan' | 'interview' | 'done';
-type Waiting = { expect: Expect; answer(text: string): void; typing(): void; listenAgain(): void };
+type Waiting = { expect: Expect; answer(text: string): void; stop(): void; typing(): void; listenAgain(): void; finish(): void };
 type Session = { vault: Vault; speaker: Speaker; mic?: Mic; stt?: Transcriber; blueprint: Blueprint; image: Blob; forms: KnownForm[]; saved: StoredForm[]; recordings?: Recordings };
 
 const asPng = (canvas: HTMLCanvasElement) =>
@@ -40,6 +41,10 @@ async function deviceSpeaker() {
   const voice = pickVoice(await loadVoices(), 'en-IN');
   return { voice, speaker: createSpeaker(voice) };
 }
+
+const RATE_KEY = 'sightform-rate';
+/** How fast to talk is a preference, not personal data, so it may be remembered. */
+const savedRate = () => Number(localStorage.getItem(RATE_KEY)) || 1;
 
 const REASON: Record<string, string> = {
   deny_low_confidence: 'the print is too unclear',
@@ -73,6 +78,17 @@ export function App() {
   const preview = useRef<HTMLCanvasElement>(null);
   const page = useRef<HTMLCanvasElement>(null);
   const stopRequested = useRef(false);
+  const answers = useRef(new Map<string, string>()); // as read aloud; memory only
+  const input = useRef<HTMLInputElement>(null);
+  const level = useRef<HTMLMeterElement>(null); // set directly: it changes 25 times a second
+  const [talking, setTalking] = useState(false);
+  const [assisting, setAssisting] = useState(false);
+  const [armed, setArmed] = useState<'erase' | 'restart'>();
+  const [rate, setRate] = useState(savedRate);
+  const rateNow = useRef(rate);
+  // With its own voice the app says everything; a screen reader must not talk over it (or into the microphone).
+  const [ownVoice, setOwnVoice] = useState(false);
+  const welcomed = useRef(false);
   const workerBlocked = useRef(0);
 
   const redraw = useCallback(async () => {
@@ -110,6 +126,7 @@ export function App() {
     return new Promise<Heard>((resolve) => {
       let done = false;
       let abort = new AbortController();
+      let enough = new AbortController();
       const askedAt = Date.now();
       const settle = (value: Heard) => {
         if (done) return;
@@ -124,15 +141,30 @@ export function App() {
 
       const hear = async () => {
         if (!s.mic || !s.stt) return setStatus('Type your answer');
+        setError((old) => (old === S.speechFailed || old === S.noSound ? '' : old));
         abort.abort();
         abort = new AbortController();
+        enough = new AbortController();
         const { signal } = abort;
         await earcon('listen');
         if (signal.aborted) return;
         setStatus('Listening…');
-        const audio = await s.mic.capture(signal, PAUSE_MS[expect], expect === 'spell' ? MAX_SPELL_MS : undefined);
+        let loudest = 0;
+        const audio = await s.mic.capture(signal, PAUSE_MS[expect], expect === 'spell' ? MAX_SPELL_MS : undefined, enough.signal, (rms) => {
+          loudest = Math.max(loudest, rms);
+          // Square root, so that a faint voice still visibly moves the bar.
+          if (level.current) level.current.value = Math.sqrt(rms);
+        });
         if (signal.aborted) return;
-        if (!audio) return settle({ text: '', source: 'voice' });
+        if (!audio) {
+          // Not "you said nothing": the microphone itself is giving silence.
+          if (loudest < 0.0005) {
+            setError(S.noSound);
+            void s.speaker.speak(S.noSound);
+            return setStatus('Type your answer');
+          }
+          return settle({ text: '', source: 'voice' });
+        }
         setStatus('Understanding on this device…');
         void earcon('heard');
         try {
@@ -140,8 +172,9 @@ export function App() {
           workerBlocked.current = result.blocked;
           if (!signal.aborted) settle({ text: result.text, source: 'voice' });
         } catch {
-          setError('Speech recognition failed. Type your answer instead.');
+          setError(S.speechFailed);
           setStatus('Type your answer');
+          void s.speaker.speak(S.speechFailed);
         }
       };
 
@@ -149,24 +182,44 @@ export function App() {
         expect,
         // Ignore taps that arrive faster than anyone could have read the question.
         answer: (text) => { if (Date.now() - askedAt > 300) settle({ text, source: 'typed' }); },
+        // Stopping is never ignored.
+        stop: () => settle({ text: 'stop', source: 'typed' }),
         typing: () => { abort.abort(); setStatus('Type your answer'); },
         listenAgain: () => void hear(),
+        finish: () => enough.abort(),
       });
       void hear();
     });
   }, []);
 
-  const interview = useCallback(async (speaker: Speaker) => {
+  const changeSpeed = useCallback((step: -1 | 1) => {
+    const next = Math.min(1.6, Math.max(0.6, Math.round((rateNow.current + step * 0.2) * 10) / 10));
+    rateNow.current = next;
+    setRate(next);
+    localStorage.setItem(RATE_KEY, String(next));
+    session.current?.speaker.setRate?.(next);
+  }, []);
+
+  /** Show and speak one sentence. */
+  const say = useCallback(async (text: string) => {
+    // After Stop, the only thing left to say is that it stopped.
+    if (stopRequested.current && text !== S.stopped) return;
+    setPrompt(text);
+    setStatus('Speaking…');
+    setTalking(true);
+    await session.current!.speaker.speak(text);
+    setTalking(false);
+    setStatus('');
+  }, []);
+
+  /** The questions, or with `only` a single one being changed. */
+  const ask = useCallback(async (only?: string) => {
     const s = session.current!;
     const policy = await loadPolicy();
     const io: InterviewIO = {
-      say: async (text) => {
-        setPrompt(text);
-        setStatus('Speaking…');
-        await speaker.speak(text);
-        setStatus('');
-      },
+      say,
       listen,
+      onSpeed: changeSpeed,
       onField: (field) => {
         setCurrent(field);
         setHeard('');
@@ -177,21 +230,31 @@ export function App() {
       onDecision: (entry) => setLog((old) => [...old, entry]),
       onStored: () => void redraw(),
     };
+    stopRequested.current = false;
+    setPhase('interview');
+    await runInterview(s.blueprint, io, s.vault, policy, { answers: answers.current, ...(only ? { only } : {}) });
+    setCurrent(undefined);
+    setWarning('');
+    await redraw();
+    setPhase('done');
+  }, [say, listen, changeSpeed, redraw]);
+
+  const interview = useCallback(async () => {
+    const s = session.current!;
+    await loadPolicy(); // fetched now, because afterwards nothing may be
 
     // Seal the network only now, when everything needed is already on the device.
     if (offlineSupported()) await swSeal();
     guard.seal();
     s.stt?.seal();
     setSealed(true);
-    setPhase('interview');
 
-    await runInterview(s.blueprint, io, s.vault, policy);
-    setCurrent(undefined);
-    setWarning('');
+    answers.current.clear();
+    setLog([]);
+    await ask();
     s.mic?.close();
-    await redraw();
-    setPhase('done');
-  }, [listen, redraw]);
+    s.mic = undefined;
+  }, [ask]);
 
   /** Show the camera until there is a photo worth acting on. */
   const scanOnce = () =>
@@ -315,14 +378,26 @@ export function App() {
     audioContext(); // must be unlocked inside the tap
     setError('');
     setPhase('preparing');
+    stopRequested.current = false;
+    let speaker: Speaker | undefined;
     try {
       const voice = pickVoice(await loadVoices(), 'en-IN');
-      const speaker = withRecordings(createSpeaker(voice), () => session.current?.recordings);
+      speaker = withRecordings(createSpeaker(voice), () => session.current?.recordings);
+      speaker.setRate?.(rateNow.current);
+      setOwnVoice(!!voice);
       if (!voice) setError('No on-device voice was found, so prompts are shown but not spoken.');
       void speaker.speak('Getting ready. This takes longer the first time.');
 
       setStatus('Saving the app for offline use…');
-      await cacheForOffline(withVoice ? DEFAULT_MODEL : null, (p) => setStatus(`Saving for offline use: ${p}%`));
+      let told = 0;
+      await cacheForOffline(withVoice ? DEFAULT_MODEL : null, (p) => {
+        setStatus(`Saving for offline use: ${p}%`);
+        const quarter = Math.floor(p / 25) * 25;
+        if (quarter > told && quarter < 100) {
+          told = quarter;
+          void speaker?.speak(`${quarter} percent saved.`);
+        }
+      });
       const { blueprint, image } = await loadSampleForm();
       const vault = await Vault.open();
       await vault.clear();
@@ -335,29 +410,40 @@ export function App() {
 
       if (withVoice) {
         setStatus('Allow the microphone…');
-        session.current.mic = await openMic();
+        void speaker.speak('Please allow the microphone.');
+        session.current.mic = await openMic().catch((e: unknown) => {
+          throw e instanceof DOMException ? new Error(S.micDenied) : e;
+        });
         setStatus('Loading speech recognition on this device…');
         session.current.stt = await loadTranscriber(DEFAULT_MODEL);
       }
       // The user's own page, straightened, takes the place of the sample.
       if (scan) await scanForm();
-      await interview(speaker);
+      await interview();
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       setError(message);
       setPhase('start');
       setStatus('');
+      void speaker?.speak(message);
+      // Leave nothing running, so another start begins clean.
       session.current?.mic?.close();
+      session.current?.stt?.close();
+      guard.unseal();
+      setSealed(false);
+      if (offlineSupported()) await swUnseal().catch(() => {});
     }
   }, [interview, scanForm]);
 
   const stop = () => {
     stopRequested.current = true;
     session.current?.speaker.stop();
-    waiting?.answer('stop');
+    waiting?.stop();
   };
 
+  /** Draws the page afresh, so an answer changed a moment ago is in it. */
   const savePdf = async () => {
+    await redraw();
     const url = URL.createObjectURL(await toPdf(page.current!));
     const link = Object.assign(document.createElement('a'), { href: url, download: 'filled-form.pdf' });
     link.click();
@@ -373,9 +459,10 @@ export function App() {
 
   const erase = async () => {
     await session.current?.vault.clear();
+    answers.current.clear();
     await redraw();
     setErased((n) => n + 1);
-    void session.current?.speaker.speak('Your answers are erased.');
+    void session.current?.speaker.speak(S.assistant.erased);
   };
 
   const stopSigning = () => {
@@ -389,21 +476,125 @@ export function App() {
     location.reload();
   };
 
+  /** One tap must not be able to wipe every answer: the first only warns. */
+  const twice = (action: 'erase' | 'restart', run: () => Promise<void>) => () => {
+    if (armed === action) {
+      setArmed(undefined);
+      void run();
+      return;
+    }
+    setArmed(action);
+    void session.current?.speaker.speak(action === 'erase' ? S.assistant.eraseConfirm : S.assistant.restartConfirm);
+  };
+  useEffect(() => {
+    if (!armed) return;
+    const timer = setTimeout(() => setArmed(undefined), 30_000);
+    return () => clearTimeout(timer);
+  }, [armed]);
+
+  /** Spoken requests on the finished screen, until the person says they are done. */
+  const assist = async () => {
+    const s = session.current!;
+    audioContext();
+    setAssisting(true);
+    stopRequested.current = false;
+    const confirmed = async (question: string) => {
+      await say(question);
+      return parseYesNo((await listen('yesno')).text) === 'yes';
+    };
+    try {
+      s.mic ??= await openMic();
+      let text: string = S.assistant.help;
+      let silent = 0;
+      while (!stopRequested.current) {
+        await say(text);
+        const reply = (await listen('text')).text;
+        if (stopRequested.current) break;
+        if (!reply.trim()) {
+          if (++silent > 1) break;
+          text = S.assistant.help;
+          continue;
+        }
+        silent = 0;
+        text = S.assistant.changed;
+        const request = parseRequest(reply, s.blueprint.fields);
+        if (request.kind === 'close') break;
+        if (request.kind === 'help') text = S.assistant.help;
+        else if (request.kind === 'unknown') text = S.assistant.unknown;
+        else if (request.kind === 'review') {
+          await say(S.review(s.blueprint.fields.flatMap((f) => {
+            const value = answers.current.get(f.id);
+            if (value === undefined) return [];
+            return [value === TICK ? S.reviewTick(f.labelEn) : `${f.labelEn}: ${value}`];
+          })));
+        } else if (request.kind === 'change') await ask(request.fieldId);
+        else if (request.kind === 'save') await savePdf();
+        else if (request.kind === 'sign') return void (await helpSign());
+        else if (request.kind === 'erase') {
+          if (await confirmed(S.assistant.eraseAsk)) await erase();
+        } else if (await confirmed(S.assistant.restartAsk)) return void (await startAgain());
+      }
+      if (!stopRequested.current) await say(S.assistant.closed);
+    } catch (e) {
+      setError(e instanceof DOMException ? S.micDenied : e instanceof Error ? e.message : String(e));
+    } finally {
+      s.mic?.close();
+      s.mic = undefined;
+      setAssisting(false);
+      setHeard('');
+    }
+  };
+
+  const change = async (fieldId: string) => {
+    const s = session.current!;
+    audioContext();
+    setAssisting(true);
+    try {
+      // With no microphone the answer is typed.
+      if (s.stt) s.mic ??= await openMic().catch(() => undefined);
+      await ask(fieldId);
+    } finally {
+      s.mic?.close();
+      s.mic = undefined;
+      setAssisting(false);
+    }
+  };
+
+  const welcome = async (event: React.MouseEvent) => {
+    if (phase !== 'start' || signing || welcomed.current) return;
+    if ((event.target as Element).closest('button, a')) return;
+    welcomed.current = true;
+    const { speaker } = await deviceSpeaker();
+    speaker.setRate?.(rateNow.current);
+    void speaker.speak(S.welcome);
+  };
+
   const submit = (text: string) => {
     if (text.trim()) waiting?.answer(text);
   };
   const box = current?.box;
+  const listening = status.startsWith('Listening');
+  /** While listening, the same button says "that was all", for rooms too noisy to tell. */
+  const micButton = () => (listening ? waiting?.finish() : waiting?.listenAgain());
+  const micLabel = <><span aria-hidden="true">🎤 </span>{listening ? 'I have finished' : 'Listen'}</>;
+  const questions = session.current?.blueprint.fields.filter((f) => f.kind !== 'signature') ?? [];
+  const position = current ? questions.findIndex((f) => f.id === current.id) + 1 : 0;
+
+  // With no microphone, put the cursor where the answer goes.
+  useEffect(() => {
+    if (waiting && !session.current?.mic) input.current?.focus();
+  }, [waiting]);
 
   return (
-    <main data-turn={turn}>
+    <main data-turn={turn} onClick={(e) => void welcome(e)}>
       <header>
-        <h1>SIGHTFORM</h1>
+        <h1>SightForm</h1>
         <p>AWS reads the form. Only your device reads you.</p>
       </header>
 
       {sealed && (
         <div className={`seal ${attempts ? 'bad' : ''}`} role="status">
-          🔒 Sealed · Requests since sealed: <strong>{attempts}</strong>
+          <span aria-hidden="true">🔒 </span>Private and sealed. Requests since sealed: <strong>{attempts}</strong>
           {!offlineSupported() && <span> (dev server: page lock only)</span>}
         </div>
       )}
@@ -421,14 +612,26 @@ export function App() {
 
       {phase === 'start' && !signing && (
         <section className="start">
-          <p>Fill a paper form by voice. Your answers stay on this device.</p>
+          <p className="lead">Fill a paper form by voice. Your answers stay on this device.</p>
+          <ol className="steps">
+            <li>Show the blank form to the camera</li>
+            <li>Answer each question aloud</li>
+            <li>Print the filled page and sign it</li>
+          </ol>
           <button className="primary big" onClick={() => void start(!typedOnly, true)}>Scan my paper form</button>
           <button className="big" onClick={() => void start(true)}>Try the sample form with voice</button>
           <button className="big" onClick={() => void start(false)}>Try it by typing</button>
           <button className="big" onClick={() => void helpSign()}>Help me sign a printed form</button>
+          <div className="speed" role="group" aria-label="Talking speed">
+            <button onClick={() => changeSpeed(-1)}>Talk slower</button>
+            <span aria-live="polite">{rate}×</span>
+            <button onClick={() => changeSpeed(1)}>Talk faster</button>
+          </div>
           <p className="hint">The first start downloads the speech model to this device (about 100 MB).</p>
-          <a href="?speechtest">Speech test</a>
-          <a href="?capturetest">Capture test</a>
+          <nav className="row">
+            <a href="?speechtest">Speech test</a>
+            <a href="?capturetest">Capture test</a>
+          </nav>
         </section>
       )}
 
@@ -447,7 +650,7 @@ export function App() {
 
       {phase === 'asking' && (
         <section className="talk">
-          <p className="prompt" aria-live="polite">{prompt}</p>
+          <p className="prompt" aria-live={ownVoice ? 'off' : 'polite'}>{prompt}</p>
           <p className="status" role="status">{status}</p>
           {waiting && (
             <>
@@ -455,7 +658,7 @@ export function App() {
                 <button className="big" onClick={() => submit('yes')}>Yes, send it</button>
                 <button className="big" onClick={() => submit('no')}>No</button>
               </div>
-              <button disabled={!session.current?.mic} onClick={() => waiting.listenAgain()}>🎤 Listen</button>
+              <button disabled={!session.current?.mic} onClick={micButton}>{micLabel}</button>
             </>
           )}
         </section>
@@ -463,18 +666,41 @@ export function App() {
 
       {phase === 'rescan' && (
         <section className="scan">
-          <button className="primary shoot" onClick={() => again.current?.()}>Scan again</button>
+          <button autoFocus className="primary shoot" onClick={() => again.current?.()}>Scan again</button>
           <button className="big" onClick={() => location.reload()}>Back to the start</button>
         </section>
       )}
 
       {(phase === 'interview' || phase === 'done') && (
         <>
-          {warning && <div className="warning" role="alert">⚠ {warning}</div>}
-          <section className="talk">
-            <p className="prompt" aria-live="polite">{prompt}</p>
-            {phase === 'interview' && <p className="status">{status}</p>}
-            {heard && phase === 'interview' && <p className="heard">Heard: “{heard}”</p>}
+          {phase === 'interview' && position > 0 && (
+            <div className="progress">
+              <span>Question {position} of {questions.length}: {current?.labelEn}</span>
+              <progress aria-label="Form progress" max={questions.length} value={position} />
+            </div>
+          )}
+          {warning && <div className="warning" role={ownVoice ? undefined : 'alert'}><span aria-hidden="true">⚠ </span>{warning}</div>}
+          <section className="talk card">
+            <p className="prompt" aria-live={ownVoice ? 'off' : 'polite'}>{prompt}</p>
+            {(phase === 'interview' || assisting) && (
+              <p className={`status ${listening ? 'listening' : ''}`}>{status}</p>
+            )}
+            {status.startsWith('Listening') && (
+              <label className="level">
+                Microphone
+                <meter ref={level} min={0} max={0.6} value={0} />
+              </label>
+            )}
+            {heard && (phase === 'interview' || assisting) && <p className="heard">Heard: “{heard}”</p>}
+            {/* A warning about money can't be cut short: it has to be heard. */}
+            {phase === 'interview' && (
+              <button
+                style={{ visibility: talking && !current?.trapFlag ? 'visible' : 'hidden' }}
+                onClick={() => session.current?.speaker.stop()}
+              >
+                Stop talking
+              </button>
+            )}
           </section>
 
           {phase === 'interview' && (
@@ -491,6 +717,7 @@ export function App() {
                 onSubmit={(e) => { e.preventDefault(); submit(typed); }}
               >
                 <input
+                  ref={input}
                   aria-label="Type your answer"
                   placeholder={waiting?.expect === 'date' ? 'DD/MM/YYYY' : 'Or type here'}
                   inputMode={waiting?.expect === 'digits' ? 'numeric' : 'text'}
@@ -501,33 +728,61 @@ export function App() {
                   onFocus={() => waiting?.typing()}
                   onChange={(e) => setTyped(e.target.value)}
                 />
-                <button type="submit" disabled={!waiting || !typed.trim() || parseCommand(typed) === 'stop'}>Send</button>
+                <button type="submit" disabled={!waiting || !typed.trim()}>Send</button>
               </form>
               <div className="row">
                 <button disabled={!waiting} onClick={() => submit('skip')}>Skip</button>
                 <button disabled={!waiting} onClick={() => submit('repeat')}>Repeat</button>
-                <button disabled={!waiting || !session.current?.mic} onClick={() => waiting?.listenAgain()}>🎤 Listen</button>
+                <button disabled={!waiting || !session.current?.mic} onClick={micButton}>{micLabel}</button>
                 <button className="danger" onClick={stop}>Stop</button>
+              </div>
+              <p className="hint">You can also say or tap:</p>
+              <div className="chips">
+                {['Help', 'Go back', 'Explain', 'How many left', 'Read my answers', 'Slower', 'Faster'].map((words) => (
+                  <button key={words} disabled={!waiting} onClick={() => submit(words)}>{words}</button>
+                ))}
               </div>
             </section>
           )}
 
           {phase === 'done' && !signing && (
             <section className="answer">
-              <button className="primary big" onClick={() => void savePdf()}>Save filled PDF</button>
-              {shareFile && <button className="big" onClick={share}>Share it</button>}
-              {session.current?.blueprint.signatureBoxes[0] && (
-                <button className="big" onClick={() => void helpSign()}>Help me sign</button>
+              {assisting ? (
+                <>
+                  <button className="primary big" disabled={!waiting} onClick={micButton}>{micLabel}</button>
+                  <button className="big" onClick={stop}>Close voice help</button>
+                </>
+              ) : (
+                <>
+                  <button autoFocus className="primary big" onClick={() => void savePdf()}>Save filled PDF</button>
+                  {session.current?.stt && <button className="big" onClick={() => void assist()}><span aria-hidden="true">🎤 </span>Talk to me</button>}
+                  {shareFile && <button className="big" onClick={share}>Share it</button>}
+                  {session.current?.blueprint.signatureBoxes[0] && (
+                    <button className="big" onClick={() => void helpSign()}>Help me sign</button>
+                  )}
+                  <details>
+                    <summary>Change an answer</summary>
+                    <div className="chips">
+                      {questions.map((f) => (
+                        <button key={f.id} onClick={() => void change(f.id)}>{f.labelEn}</button>
+                      ))}
+                    </div>
+                  </details>
+                  <div className="row">
+                    <button className={armed === 'erase' ? 'danger' : ''} onClick={twice('erase', erase)}>
+                      {armed === 'erase' ? 'Tap again to erase' : 'Erase my answers'}
+                    </button>
+                    <button className={armed === 'restart' ? 'danger' : ''} onClick={twice('restart', startAgain)}>
+                      {armed === 'restart' ? 'Tap again to start again' : 'Start again'}
+                    </button>
+                  </div>
+                </>
               )}
-              <div className="row">
-                <button onClick={() => void erase()}>Erase my answers</button>
-                <button onClick={() => void startAgain()}>Start again</button>
-              </div>
             </section>
           )}
 
           <section className="page">
-            <canvas ref={preview} aria-label="Preview of the filled form" />
+            <canvas ref={preview} role="img" aria-label="Preview of the filled form" />
             {box && (
               <div
                 className="highlight"
@@ -537,7 +792,7 @@ export function App() {
           </section>
 
           <section className="log">
-            <h2>Safety checks (Cedar)</h2>
+            <h2>What was allowed (Cedar safety checks)</h2>
             <ul>
               {log.map((e, i) => (
                 <li key={i} className={e.allowed ? 'allow' : 'deny'}>

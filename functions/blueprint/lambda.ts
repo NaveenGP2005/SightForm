@@ -58,13 +58,6 @@ export async function api(event: HttpEvent) {
   // CloudFront forwards /api/blueprint/...; the handler speaks /blueprint/...
   const path = event.rawPath.replace(/^\/api(?=\/)/, '');
 
-  if (method === 'POST' && path === '/blueprint/compile') {
-    const today = deps.now().toISOString().slice(0, 10);
-    if (!(await takeCompile(today, Number(process.env.DAILY_COMPILES ?? 50)))) {
-      return { statusCode: 429, headers: { 'content-type': 'application/json' }, body: '{"error":"daily limit reached"}' };
-    }
-  }
-
   const response = await handle(
     {
       method,
@@ -72,7 +65,8 @@ export async function api(event: HttpEvent) {
       contentType: event.headers['content-type'] ?? '',
       body: Buffer.from(event.body ?? '', event.isBase64Encoded ? 'base64' : 'utf8'),
     },
-    deps,
+    // Asked only once the upload has passed every check.
+    { ...deps, allowCompile: () => takeCompile(deps.now().toISOString().slice(0, 10), Number(process.env.DAILY_COMPILES ?? 50)) },
   );
   const binary = typeof response.body !== 'string';
   return {

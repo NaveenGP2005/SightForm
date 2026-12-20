@@ -58,6 +58,8 @@ async function startCompile(request: Request, deps: Deps): Promise<Response> {
   const image = new Uint8Array(await file.arrayBuffer());
   if (!imageSize(image)) return refuse(415, 'image must be PNG or JPEG');
 
+  if (deps.allowCompile && !(await deps.allowCompile())) return refuse(429, 'daily limit reached');
+
   const jobId = randomUUID();
   await deps.store.saveImage(jobId, image);
   await deps.store.saveJob(jobId, { status: 'running' });

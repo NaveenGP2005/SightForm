@@ -102,10 +102,10 @@ test('a name that was heard wrong is spelled with words', async ({ page }) => {
   };
 
   await answer(/full name/, 'name');
-  await answer(/Spelled .*Is that right/, 'no');
+  await answer(/Full name: .*Is that right/, 'no');
   await answer(/Spell your first name/, 'spellfirst');
   await answer(/spell your surname/, 'spelllast');
-  await answer(/Naveen Patil\. Spelled N, A, V, E, E, N, then P, A, T, I, L/, 'yes');
+  await answer(/Naveen Patil\. Is that right/, 'yes');
   await expect(page.locator(`main:not([data-turn="${turn}"]) .prompt`)).not.toContainText(/name/i);
 });
 

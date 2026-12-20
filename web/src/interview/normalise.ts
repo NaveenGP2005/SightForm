@@ -79,7 +79,7 @@ const NO = new Set([
   'no', 'nope', 'not', 'dont', 'never', 'nahi', 'nahin', 'na', 'wrong', 'incorrect', 'cancel',
   'नहीं', 'नही', 'ना', 'गलत', 'मत',
 ]);
-const YES_FILLERS = new Set(['it', 'is', 'that', 'thats', 'i', 'do', 'please', 'hai', 'है']);
+const YES_FILLERS = new Set(['it', 'is', 'its', 'that', 'thats', 'i', 'do', 'please', 'tick', 'absolutely', 'hai', 'है']);
 
 /** "yes" only when everything said is agreement. Any hint of "no" wins. */
 export function parseYesNo(text: string): 'yes' | 'no' | null {
@@ -89,11 +89,27 @@ export function parseYesNo(text: string): 'yes' | 'no' | null {
   return null;
 }
 
-export type Command = 'skip' | 'repeat' | 'stop';
+export type Command = 'skip' | 'repeat' | 'stop' | 'back' | 'help' | 'explain' | 'progress' | 'review' | 'slower' | 'faster';
+
+/** These must be the whole utterance, so "12 Back Street" stays an address. */
+const PHRASES: Record<string, Command> = {
+  health: 'help', skin: 'skip', skimp: 'skip', skib: 'skip',
+  back: 'back', 'go back': 'back', previous: 'back', 'previous question': 'back', peeche: 'back', 'पीछे': 'back',
+  help: 'help', 'help me': 'help', 'what can i say': 'help', madad: 'help', 'मदद': 'help',
+  explain: 'explain', 'explain this': 'explain', 'what is this': 'explain', 'what does this mean': 'explain',
+  'where am i': 'progress', 'how many left': 'progress', 'how many are left': 'progress', progress: 'progress',
+  'read my answers': 'review', 'read back my answers': 'review', 'what did i say': 'review', review: 'review',
+  slower: 'slower', 'speak slower': 'slower', 'talk slower': 'slower', 'too fast': 'slower', dheere: 'slower', 'धीरे': 'slower',
+  faster: 'faster', 'speak faster': 'faster', 'talk faster': 'faster', 'too slow': 'faster',
+};
 
 /** Commands count only in short utterances, so they can't fire from inside an address. */
-export function parseCommand(text: string): Command | null {
+export function parseCommand(text: string, expect?: string): Command | null {
   const words = tokens(text);
+  // A name can be Kim, but a yes-or-no or a number can't.
+  if ((expect === 'yesno' || expect === 'digits' || expect === 'date') && words.join(' ') === 'kim') return 'skip';
+  const phrase = PHRASES[words.filter((w) => w !== 'please').join(' ')];
+  if (phrase) return phrase;
   if (words.length === 0 || words.length > 3) return null;
   const has = (...list: string[]) => words.some((w) => list.includes(w));
   if (has('skip', 'skipped', 'chhodo', 'छोड़ो', 'छोड़')) return 'skip';
@@ -249,6 +265,15 @@ export function parseEmail(text: string): string | null {
     .replace(/\s+underscore\s+/g, '_')
     .replace(/\s+/g, '');
   return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(value) ? value : null;
+}
+
+/** A PAN is five letters, four digits and a letter: "A B C D E one two three four F". */
+export function parsePan(text: string): string | null {
+  const value = tokens(text)
+    .map((w) => (w in UNITS && w.length > 2 ? String(UNITS[w]) : w))
+    .join('')
+    .toUpperCase();
+  return /^[A-Z]{5}\d{4}[A-Z]$/.test(value) ? value : null;
 }
 
 // Verhoeff checksum, used by Aadhaar numbers. Catches a misheard or swapped digit on the device.

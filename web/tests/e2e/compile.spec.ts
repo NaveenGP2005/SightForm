@@ -93,7 +93,9 @@ test('asks, sends the empty page once, and fills what comes back', async ({ page
 
   // The same phone again: the form is cached, so nothing at all is asked of the backend.
   const again = server.requests.length;
+  // Twice: the first tap only warns that the answers will be erased.
   await page.getByRole('button', { name: 'Start again' }).click();
+  await page.getByRole('button', { name: /start again/i }).click();
   await expect(page.getByRole('button', { name: 'Scan my paper form' })).toBeVisible(); // the page reloads
   await showPicture(page, scene());
   await page.getByRole('button', { name: 'Scan my paper form' }).click();

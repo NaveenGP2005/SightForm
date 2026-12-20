@@ -72,8 +72,8 @@ export function Sign(props: Props) {
 
   return (
     <section className="scan">
-      <p className="prompt" aria-live="assertive">{direction}</p>
-      <button className="primary shoot" onClick={() => latest.current.onClose()}>I am done signing</button>
+      <p className="prompt" aria-live={latest.current.speaker.voiceName ? 'off' : 'assertive'}>{direction}</p>
+      <button autoFocus className="primary shoot" onClick={() => latest.current.onClose()}>I am done signing</button>
       <video ref={video} aria-label="Camera view" />
     </section>
   );

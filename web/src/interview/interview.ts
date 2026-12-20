@@ -1,7 +1,7 @@
 import type { Blueprint, Clause, Field } from '../types';
 import type { Action, Decision, DenyReason, PolicyCheck } from '../policy/types';
 import {
-  parseCommand, parseDate, parseDigits, parseEmail, parseFreeText, parseName, parseSpelling, parseYesNo,
+  parseCommand, parseDate, parseDigits, parseEmail, parseFreeText, parseName, parsePan, parseSpelling, parseYesNo,
   speakableDate, speakableDigits, spellOut, verhoeffValid,
 } from './normalise';
 import { S } from './strings';
@@ -17,10 +17,13 @@ export interface InterviewIO {
   onField?(field: Field): void;
   onDecision?(entry: DecisionLogEntry): void;
   onStored?(fieldId: string, value: string): void;
+  /** The person asked to be spoken to slower (-1) or faster (1). */
+  onSpeed?(step: -1 | 1): void;
 }
 
 export interface Store {
   put(fieldId: string, value: string): Promise<void>;
+  remove?(fieldId: string): Promise<void>;
 }
 
 /** Shown on screen. Deliberately holds no answer values. */
@@ -35,10 +38,18 @@ export type DecisionLogEntry = {
 export type Outcome = 'filled' | 'ticked' | 'skipped' | 'refused' | 'signature';
 export type InterviewResult = { outcomes: Record<string, Outcome>; stopped: boolean };
 
+export type InterviewOptions = {
+  /** Ask this one field again, without the introduction or the summary. */
+  only?: string;
+  /** Saved answers as they are read aloud, by field. Kept in memory so they can be read back. */
+  answers?: Map<string, string>;
+};
+
 export const TICK = '✓';
 const MAX_TRIES = 3;
 
 class Stopped extends Error {}
+class Back extends Error {}
 
 type Reply = { kind: 'answer'; text: string; source: Heard['source'] } | { kind: 'skip' } | { kind: 'repeat' } | { kind: 'silence' };
 
@@ -47,19 +58,53 @@ export async function runInterview(
   io: InterviewIO,
   store: Store,
   policy: PolicyCheck,
+  options: InterviewOptions = {},
 ): Promise<InterviewResult> {
+  const answers = options.answers ?? new Map<string, string>();
+  let at = 0; // the field being asked about
   const outcomes: Record<string, Outcome> = {};
   const auditOk = blueprint.auditStatus === 'ok';
 
   const trapFor = (field: Field): Clause | undefined =>
     blueprint.clauses.find((c) => c.trap && c.linkedFieldIds.includes(field.id));
 
+  const askable = () => blueprint.fields.filter((f) => f.kind !== 'signature');
+
+  /** Talk that isn't an answer. The question is asked again afterwards. */
+  const aside = async (command: 'help' | 'explain' | 'progress' | 'review' | 'slower' | 'faster') => {
+    const field = blueprint.fields[at]!;
+    if (command === 'help') return io.say(S.help);
+    if (command === 'slower' || command === 'faster') {
+      io.onSpeed?.(command === 'slower' ? -1 : 1);
+      return io.say(S[command]);
+    }
+    if (command === 'explain') {
+      const clause = blueprint.clauses.find((c) => c.linkedFieldIds.includes(field.id));
+      return io.say(clause ? S.explainBox(clause.text) : S.explain(field.labelEn, field.required));
+    }
+    if (command === 'progress') {
+      return io.say(S.progress(askable().indexOf(field) + 1, askable().length, field.labelEn, answers.size));
+    }
+    const lines = blueprint.fields.flatMap((f) => {
+      const value = answers.get(f.id);
+      if (value === undefined) return [];
+      return [value === TICK ? S.reviewTick(f.labelEn) : `${f.labelEn}: ${value}`];
+    });
+    return io.say(S.review(lines));
+  };
+
   const listen = async (expect: Expect): Promise<Reply> => {
     const { text, source } = await io.listen(expect);
     if (!text.trim()) return { kind: 'silence' };
-    const command = parseCommand(text);
+    const command = parseCommand(text, expect);
     if (command === 'stop') throw new Stopped();
-    if (command) return { kind: command };
+    if (command === 'back') throw new Back();
+    if (command === 'skip') return { kind: 'skip' };
+    if (command === 'repeat') return { kind: 'repeat' };
+    if (command) {
+      await aside(command);
+      return { kind: 'repeat' };
+    }
     return { kind: 'answer', text, source };
   };
 
@@ -103,7 +148,17 @@ export async function runInterview(
     });
   };
 
-  const skip = async (field: Field) => {
+  const remove = async (field: Field) => {
+    if (answers.delete(field.id)) await store.remove?.(field.id);
+  };
+
+  /** No usable new answer. Skipping it on purpose clears it; failing to hear does not. */
+  const skip = async (field: Field, asked = true) => {
+    if (asked) await remove(field);
+    else if (answers.has(field.id)) {
+      outcomes[field.id] = 'filled';
+      return io.say(S.kept);
+    }
     outcomes[field.id] = 'skipped';
     await io.say(field.required ? S.skippedRequired : S.skipped);
   };
@@ -126,6 +181,7 @@ export async function runInterview(
 
     if (decision.allowed) {
       await store.put(field.id, TICK);
+      answers.set(field.id, TICK);
       io.onStored?.(field.id, TICK);
       outcomes[field.id] = 'ticked';
       await io.say(S.ticked);
@@ -189,6 +245,10 @@ export async function runInterview(
       const date = await ask(prompt, 'date', (t) => parseDate(t), S.invalid.date);
       return date === 'skip' || date === 'gaveUp' ? date : { stored: date, spoken: speakableDate(date) };
     }
+    if (field.piiCategory === 'pan') {
+      const pan = await ask(prompt, 'spell', (t) => parsePan(t), S.invalid.pan);
+      return pan === 'skip' || pan === 'gaveUp' ? pan : { stored: pan, spoken: spellOut(pan) };
+    }
     const [parse, invalid] =
       field.piiCategory === 'name'
         ? [parseName, S.invalid.name]
@@ -218,13 +278,10 @@ export async function runInterview(
     for (let round = 0; round < MAX_TRIES; round++) {
       const value = spelling ? await askSpelledName() : await askValue(field);
       if (value === 'gaveUp' && isName && !spelling) { spelling = true; continue; }
-      if (value === 'skip' || value === 'gaveUp') return skip(field);
+      if (value === 'skip' || value === 'gaveUp') return skip(field, value === 'skip');
 
-      // Names are read back letter by letter too: a near miss sounds almost right.
-      const answer = await askYesNo(
-        isName ? S.confirmName(field.labelEn, value.spoken, spellOut(value.stored)) : S.confirm(field.labelEn, value.spoken),
-      );
-      if (answer === 'skip' || answer === 'gaveUp') return skip(field);
+      const answer = await askYesNo(S.confirm(field.labelEn, value.spoken));
+      if (answer === 'skip' || answer === 'gaveUp') return skip(field, answer === 'skip');
       if (answer === 'no') {
         if (isName) spelling = true;
         else await io.say(S.again);
@@ -238,34 +295,57 @@ export async function runInterview(
         return io.say(S.refuse[decision.reason]);
       }
       await store.put(field.id, value.stored);
+      answers.set(field.id, value.spoken);
       io.onStored?.(field.id, value.stored);
       outcomes[field.id] = 'filled';
       return io.say(S.saved);
     }
-    return skip(field);
+    return skip(field, false);
   };
 
-  const questions = blueprint.fields.filter((f) => f.kind !== 'signature');
+  const questions = askable();
   const warnings = blueprint.clauses.filter((c) => c.trap).length;
 
+  /** Refused before asking: the signature, an unreadable line, a failed audit. */
+  const actionFor = (field: Field): Action => (field.kind === 'checkbox' ? 'tick' : 'fill');
+  const allowable = (field: Field) => check(field, actionFor(field), true, true).allowed;
+
+  const visit = async (field: Field) => {
+    io.onField?.(field);
+    const action = actionFor(field);
+    // A tick has to be agreed to again. A written answer stays until it is replaced or skipped.
+    if (action === 'tick') await remove(field);
+    delete outcomes[field.id];
+
+    // Could this ever be allowed, even with a yes? If not, say why and don't ask.
+    const best = check(field, action, true, true);
+    if (!best.allowed) {
+      record(field, action, best);
+      outcomes[field.id] = field.kind === 'signature' ? 'signature' : 'refused';
+      await io.say(field.kind === 'signature' ? S.signature : `${field.labelEn}. ${S.refuse[best.reason]}`);
+      return;
+    }
+
+    if (action === 'tick') await tickBox(field);
+    else await fillValue(field);
+  };
+
   try {
-    await io.say(S.intro(blueprint.formTitle, questions.length, warnings));
+    if (!options.only) await io.say(S.intro(blueprint.formTitle, questions.length, warnings));
 
-    for (const field of blueprint.fields) {
-      io.onField?.(field);
-      const action: Action = field.kind === 'checkbox' ? 'tick' : 'fill';
-
-      // Could this ever be allowed, even with a yes? If not, say why and don't ask.
-      const best = check(field, action, true, true);
-      if (!best.allowed) {
-        record(field, action, best);
-        outcomes[field.id] = field.kind === 'signature' ? 'signature' : 'refused';
-        await io.say(field.kind === 'signature' ? S.signature : `${field.labelEn}. ${S.refuse[best.reason]}`);
-        continue;
+    const fields = options.only ? blueprint.fields.filter((f) => f.id === options.only) : blueprint.fields;
+    for (let i = 0; i < fields.length; i++) {
+      at = blueprint.fields.indexOf(fields[i]!);
+      try {
+        await visit(fields[i]!);
+      } catch (error) {
+        if (!(error instanceof Back)) throw error;
+        // The previous line that can actually be asked about.
+        let to = i - 1;
+        while (to >= 0 && !allowable(fields[to]!)) to--;
+        await io.say(to < 0 ? S.firstQuestion : S.goingBack);
+        i = (to < 0 ? i : to) - 1;
       }
-
-      if (action === 'tick') await tickBox(field);
-      else await fillValue(field);
     }
   } catch (error) {
     if (!(error instanceof Stopped)) throw error;
@@ -273,7 +353,9 @@ export async function runInterview(
     return { outcomes, stopped: true };
   }
 
-  const count = (o: Outcome) => Object.values(outcomes).filter((x) => x === o).length;
-  await io.say(S.done(count('filled'), count('ticked'), count('skipped') + count('refused')));
+  if (!options.only) {
+    const count = (o: Outcome) => Object.values(outcomes).filter((x) => x === o).length;
+    await io.say(S.done(count('filled'), count('ticked'), count('skipped') + count('refused')));
+  }
   return { outcomes, stopped: false };
 }

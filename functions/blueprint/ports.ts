@@ -38,4 +38,6 @@ export type Deps = {
   /** Runs `runJob` outside the request, so the request returns at once. */
   startJob(jobId: string, templateSignature: string): Promise<void>;
   now(): Date;
+  /** The cost guard: false once no more pages may be read today. */
+  allowCompile?(): Promise<boolean>;
 };

@@ -119,7 +119,9 @@ Then open `http://localhost:4173` in Chrome on the phone.
 
 Print [samples/life-certificate.pdf](samples/life-certificate.pdf), put it on a dark cloth and tap **Scan my paper form**. Headphones make the direction of the beeps clearer.
 
-Every name is read back letter by letter. If it was heard wrong, say "no" and spell it with words, like "N for Nagpur, A for apple". Speech recognition often gets Indian names wrong from the sound alone, and gets spelled words far more reliably.
+Names are read back as words. If one was heard wrong, say "no" and spell it with words, like "N for Nagpur, A for apple". Speech recognition often gets Indian names wrong from the sound alone, and gets spelled words far more reliably.
+
+**Talking to it.** At any question you can say *skip*, *repeat*, *go back*, *explain*, *how many left*, *read my answers*, *slower*, *faster*, *help* or *stop*. On the finished screen, **Talk to me** takes requests such as *read my answers*, *change my mobile number*, *save*, *help me sign* or *start again*.
 
 **Signing.** Print the saved PDF, put it on a dark cloth and press **Help me sign** (or **Help me sign a printed form** on the start screen, any time later). Hold the phone over the whole page with the other hand away, then reach in from below with one finger or the tip of an ordinary pen. The app says how far to move, and when you are where the signature starts. With a finger: keep it there, put the phone down, and sign beside it.
 

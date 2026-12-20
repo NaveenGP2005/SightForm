@@ -1,14 +1,27 @@
+const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
 /** Everything the app says itself. English only for now; hi-IN strings get added here. */
 export const S = {
   intro: (title: string, questions: number, warnings: number) =>
-    `${title}. I will ask you ${questions} questions. ` +
-    (warnings ? `This form has ${warnings} warning${warnings > 1 ? 's' : ''}. ` : '') +
-    'You can say skip, repeat, or stop at any time.',
+    `${title}. I will ask you ${count(questions, 'question')}. ` +
+    (warnings ? `This form has ${count(warnings, 'warning')}. ` : '') +
+    'You can say skip, repeat, or stop at any time. Say help to hear what else you can say.',
+  help:
+    'You can say: skip, repeat, go back, explain, how many left, read my answers, slower, faster, or stop.',
+  explain: (label: string, required: boolean) =>
+    `This is the line printed as ${label}. ${required ? 'The form requires it.' : 'You may skip it.'}`,
+  explainBox: (printed: string) => `The form says: ${printed}`,
+  progress: (at: number, total: number, label: string, filled: number) =>
+    `Question ${at} of ${total}: ${label}. ${count(filled, 'answer')} saved so far.`,
+  review: (lines: string[]) => (lines.length ? `Your answers so far. ${lines.join('. ')}.` : 'You have no saved answers yet.'),
+  reviewTick: (label: string) => `${label}: ticked`,
+  firstQuestion: 'This is the first question.',
+  goingBack: 'Going back.',
+  slower: 'I will speak slower.',
+  faster: 'I will speak faster.',
   confirm: (label: string, spoken: string) => `${label}: ${spoken}. Is that right? Say yes or no.`,
   notHeard: 'I did not hear you.',
   again: 'Please say it again.',
-  confirmName: (label: string, name: string, letters: string) =>
-    `${label}: ${name}. Spelled ${letters}. Is that right? Say yes or no.`,
   spell: {
     first: 'Let us spell it. Say each letter with a word, like N for Nagpur, A for apple. Spell your first name.',
     last: 'Now spell your surname the same way, or say skip.',
@@ -19,6 +32,7 @@ export const S = {
     aadhaar: 'That Aadhaar number does not pass its check. One digit is wrong. Please say it again.',
     date: 'I need a day, month and year. For example, 5 March 1952.',
     name: 'I did not catch the name. Please say it again, or spell it letter by letter.',
+    pan: 'I need the ten characters of your PAN. Say the five letters, the four digits, then the last letter.',
     email: 'I need an email, like name at example dot com. Or say skip.',
     text: 'I did not catch that. Please say it again.',
     yesno: 'Please say yes, no, or skip.',
@@ -26,6 +40,7 @@ export const S = {
   aadhaarGroup: (i: number) =>
     ['Say the first four digits.', 'Now the next four digits.', 'Now the last four digits.'][i]!,
   saved: 'Saved.',
+  kept: 'I kept your earlier answer.',
   ticked: 'Ticked.',
   unticked: 'Left unticked.',
   skipped: 'Skipped.',
@@ -44,9 +59,26 @@ export const S = {
   },
   signature: 'After printing, sign in the signature box yourself. I never write there.',
   done: (filled: number, ticked: number, left: number) =>
-    `Finished. I filled ${filled} answers, ticked ${ticked} boxes, and left ${left} empty. ` +
+    `Finished. I filled ${count(filled, 'answer')}, ticked ${count(ticked, 'box', 'boxes')}, and left ${left} empty. ` +
     'Print the P D F. Then press Help me sign, and I will guide you to the signature box.',
   stopped: 'Stopped. Nothing more will be filled.',
+  welcome:
+    'Sight form. From the top there are four large buttons: scan my paper form, try the sample form with voice, try it by typing, and help me sign.',
+  assistant: {
+    help: 'You can say: read my answers, change a field, such as change my mobile number, save the form, help me sign, or go back.',
+    unknown: 'I did not get that. Say help to hear what you can say.',
+    changed: 'Done. Anything else?',
+    closed: 'All right.',
+    eraseConfirm: 'This erases every answer. Tap the same button again to erase.',
+    restartConfirm: 'This erases every answer and starts again. Tap the same button again to do it.',
+    erased: 'Your answers are erased.',
+    eraseAsk: 'Erase every answer? Say yes or no.',
+    restartAsk: 'Erase every answer and start again? Say yes or no.',
+  },
+  micDenied: 'I cannot use the microphone. Allow microphone access, or choose Try it by typing.',
+  speechFailed: 'Speech recognition failed. Type your answer instead.',
+  noSound:
+    'Your microphone is sending no sound. Check that it is not muted and that the right one is chosen, then tap Listen.',
   pdfSaved: 'Saved. Print it, then press Help me sign, and I will guide you to the signature box.',
   share: {
     warning: 'This file has your private details. Send it only to someone you trust.',

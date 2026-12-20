@@ -93,8 +93,8 @@ export function Scan(props: Props) {
 
   return (
     <section className="scan">
-      <p className="prompt" aria-live="assertive">{direction}</p>
-      <button className="primary shoot" onClick={() => { tapped.current = true; }}>Take the picture now</button>
+      <p className="prompt" aria-live={latest.current.speaker.voiceName ? 'off' : 'assertive'}>{direction}</p>
+      <button autoFocus className="primary shoot" onClick={() => { tapped.current = true; }}>Take the picture now</button>
       <video ref={video} aria-label="Camera view" />
     </section>
   );
